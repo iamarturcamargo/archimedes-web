@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8rNORn//M/ffObYyO+xYkJ2/MS4LX3EAPPaJZ2QcTDU='; style-src 'sha256-V4ZjEQZo+fI79sIP+QCtOO8GXOcDl1ag6KRBXBVNSnQ='; img-src blob: data:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Archimedes</title>
+<link rel="icon" href="data:,">
+<style>/* Tokens de tema (escuro e claro): só variáveis, sem regras de elemento, classe ou id. */
+:root,
+[data-tema="escuro"] {
+  color-scheme: dark;
+  --urgente: #ff7777;
+
+  /* fundo e superfícies */
+  --page: #16181a;
+  --top: rgba(30, 33, 36, .9);
+  --surface: rgba(30, 33, 36, .94);
+  --surface-soft: rgba(30, 33, 36, .8);
+  --surface-solid: #1e2124;
+  --panel: rgba(37, 41, 45, .95);
+  --panel-solid: #25292d;
+  --card: #1e2124;
+
+  /* bordas */
+  --line: rgba(255, 255, 255, .12);
+  --panel-line: rgba(255, 255, 255, .14);
+  --search-line: rgba(255, 255, 255, .16);
+  --border: #34383c;
+
+  /* texto */
+  --ink: #e9ebec;
+  --muted: #a1a7ad;
+
+  /* primária (grafite invertido) */
+  --brand: #d8dcdf;
+  --brand-soft: rgba(216, 220, 223, .16);
+  --brand-ink: #16181a;
+  --accent: #7fb2e5;
+
+  /* hover e seleção de linha */
+  --hover: #2b3034;
+  --row-selected: rgba(216, 220, 223, .10);
+  --row-selected-hover: rgba(216, 220, 223, .16);
+  --neutral-bg: #2b3034;
+
+  /* estados */
+  --prazo: #f06a6a;
+  --error: #f06a6a;       --error-soft: #3a1d1d;
+  --success: #6aa6ee;     --success-soft: #1b2c44;
+  --transferred: #e0a24a; --transferred-soft: #352a12;   /* âmbar: dado incerto, atenção */
+  --transferred-ink: #e0a24a;                              /* âmbar quando é texto */
+  --yes: #6cc58b;         --yes-soft: #17301f;
+  --no: #f08d82;          --no-soft: #3a1f1d;
+  --partial: #e3ad55;     --partial-soft: #352a12;
+
+  /* tooltip e destaque de busca (invertidos no escuro para não sumir no fundo) */
+  --tooltip: #e9ebec;     --tooltip-ink: #16181a;
+  --tip-bg: #e9ebec;
+  --mark-ink: var(--transferred);
+
+  /* sombras e cortinas */
+  --soft-shadow: 0 8px 25px rgba(0, 0, 0, .35);
+  --search-shadow: 0 18px 45px rgba(0, 0, 0, .45);
+  --panel-shadow: 0 25px 75px rgba(0, 0, 0, .55);
+  --th-shadow: 0 2px 3px -2px rgba(0, 0, 0, .6);
+  --dica-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+  --overlay: rgba(0, 0, 0, .6);
+  --overlay-gaveta: rgba(0, 0, 0, .35);
+  --sobre-overlay: #fff;
+
+  /* tons dos chips de valor (tinta misturada à superfície; §9) */
+  --tom-0: #3b7bbf; --tom-1: #3f9a6a; --tom-2: #b9852a; --tom-3: #c25b6e; --tom-4: #7d5bb8;
+  --tom-5: #2f97a8; --tom-6: #d07a3c; --tom-7: #7d9b3a; --tom-8: #b5509c; --tom-9: #6b7f99;
+
+  /* tipografia */
+  --fonte: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --texto-base: 15px;
+  --texto-corpo: 14px;
+  --texto-tabela: 13px;
+  --texto-pequeno: 12.5px;
+
+  /* espaço */
+  --esp-1: 4px; --esp-2: 6px; --esp-3: 8px; --esp-4: 12px; --esp-5: 16px; --esp-6: 24px; --esp-7: 32px;
+  --respiro: 24px;           /* respiro lateral da tela */
+
+  /* raios */
+  --raio-campo: 6px;
+  --raio-menu: 10px;
+  --raio-botao: 14px;
+  --raio-painel: 18px;
+  --raio-modal: 24px;
+  --raio-pilula: 999px;
+
+  /* camadas */
+  --z-topo: 20;
+  --z-popover: 40;
+  --z-modal: 8000;
+  --z-toast: 10000;
+  --z-lista: 10010;
+  --z-gaveta: 10020;
+  --z-dica: 20000;
+
+  /* movimento */
+  --duracao-curta: 120ms;
+  --duracao: 180ms;
+  --curva: ease-out;
+  --transicao: border-color var(--duracao-curta) var(--curva), color var(--duracao-curta) var(--curva), background-color var(--duracao-curta) var(--curva);
+}
+
+[data-tema="claro"] {
+  --urgente: #d01616;
+  color-scheme: light;
+
+  --page: #f6f5f2;
+  --top: rgba(250, 250, 250, .9);
+  --surface: rgba(255, 255, 255, .94);
+  --surface-soft: rgba(255, 255, 255, .8);
+  --surface-solid: #fff;
+  --panel: rgba(252, 252, 252, .95);
+  --panel-solid: #fcfcfc;
+  --card: #fff;
+
+  --line: rgba(34, 38, 41, .13);
+  --panel-line: rgba(35, 39, 43, .14);
+  --search-line: rgba(35, 39, 43, .15);
+  --border: #d9d6cf;
+
+  --ink: #202326;
+  --muted: #676c71;               /* Balder: #73787d; escurecido para AA (4,86:1 sobre o fundo) */
+
+  --brand: #353a3e;
+  --brand-soft: rgba(53, 58, 62, .11);
+  --brand-ink: #fff;
+  --accent: #1f4e79;
+
+  --hover: #eceeef;
+  --row-selected: color-mix(in srgb, var(--brand-soft) 45%, transparent);
+  --row-selected-hover: color-mix(in srgb, var(--brand-soft) 70%, transparent);
+  --neutral-bg: #ecebe7;
+
+  --prazo: #c23b3b;
+  --error: #c23b3b;               /* Balder: #df5353; escurecido para AA como texto */
+  --error-soft: #f9dddd;
+  --success: #2b6cb8;             /* Balder: #3982d8; escurecido para AA como texto */
+  --success-soft: #dceafb;
+  --transferred: #c98a2e;         --transferred-soft: #f6e6cd;
+  --transferred-ink: #8a5a00;
+  --yes: #1e7a3c;                 --yes-soft: #e3f3e8;
+  --no: #9a2d22;                  --no-soft: #f8e4e1;
+  --partial: #8a5a00;             --partial-soft: #fbefd5;
+
+  --tooltip: #24282b;             --tooltip-ink: #fff;
+  --tip-bg: #2b2b28;
+  --mark-ink: inherit;
+
+  --soft-shadow: 0 8px 25px rgba(31, 35, 38, .08);
+  --search-shadow: 0 18px 45px rgba(31, 35, 38, .12);
+  --panel-shadow: 0 25px 75px rgba(25, 28, 31, .2);
+  --th-shadow: 0 2px 3px -2px rgba(30, 30, 28, .28);
+  --dica-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+  --overlay: rgba(0, 0, 0, .4);
+  --overlay-gaveta: rgba(25, 28, 31, .25);
+  --sobre-overlay: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root, [data-tema] { --duracao-curta: 0ms; --duracao: 0ms; }
+}
+
+/* Essencial: regras sem as quais os componentes quebram. Todo projeto carrega esta folha. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+/* Título de seção em painéis de configuração. */
+.af-titulo-secao { margin: 20px 0 8px; color: var(--ink); font-size: var(--texto-pequeno); font-weight: 700; line-height: 1.4; letter-spacing: .06em; text-transform: uppercase; }
+
+/* Base da página: corpo, títulos, parágrafo, link, marcação, foco por teclado e utilitários. Projeto com base própria não carrega esta folha. */
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: var(--texto-base)/1.45 var(--fonte);
+}
+
+/* Hierarquia: título de seção > subtítulo > conteúdo > detalhe */
+h1 { margin: 0; font-size: 20px; font-weight: 650; line-height: 1.2; letter-spacing: -.01em; }
+h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+p { margin: 0 0 10px; }
+.detalhe { color: var(--muted); font-size: 13px; }
+.vazio { color: var(--muted); }
+
+a { color: var(--ink); text-underline-offset: 3px; }
+a:hover { color: var(--brand); }
+
+mark { background: var(--transferred-soft); color: var(--mark-ink); font-weight: 600; border-radius: 4px; }
+code { font-family: var(--mono); font-size: .92em; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+
+/* Foco por teclado: contorno grafite */
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+input:focus-visible, textarea:focus-visible { outline: none; }
+
+/* Numerais alinhados em contagens, datas e totais */
+.num { font-variant-numeric: tabular-nums; }
+
+
+/* Botões usam a mesma altura dos campos de texto com a mesma fonte. */
+button.artur-botao.artur-botao {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--raio-menu);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: var(--transicao);
+}
+button.artur-botao.artur-botao:hover:not(:disabled) { background: var(--hover); }
+button.artur-botao.artur-botao:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+button.artur-botao.artur-botao:disabled { opacity: .5; cursor: not-allowed; }
+button.artur-botao.artur-botao[aria-expanded="true"] { background: var(--brand-soft); border-color: var(--brand); }
+button.artur-botao.artur-botao--primario { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+button.artur-botao.artur-botao--primario:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); }
+button.artur-botao.artur-botao--primario[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--brand-ink); }
+button.artur-botao.artur-botao--quieto { background: transparent; }
+button.artur-botao.artur-botao--icone { width: calc(1lh + 2 * var(--esp-3) + 2px); padding-inline: 0; }
+.artur-botao--icone svg { width: 1em; height: 1em; }
+button.artur-botao.artur-botao[hidden] { display: none; }
+
+.pagina { max-width: 800px; margin: 0 auto; padding: 32px 24px; }
+.cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.cabecalho h1 { margin: 0; }
+.estado { margin-top: 64px; }
+.estado p { margin-bottom: 20px; }
+#library { margin-top: 48px; }
+.notas { list-style: none; padding: 0; margin: 0; }
+.notas li { padding: 16px 0; border-bottom: 1px solid var(--line); }
+@media (max-width: 500px) { .pagina { padding: 24px 16px; } .cabecalho { align-items: flex-start; flex-direction: column; } }
+.faixa { margin: 20px 0; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.lista-controles { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.lista-busca { display: grid; gap: 6px; flex: 1 1 240px; font-size: var(--texto-corpo); }
+.lista-busca input { width: 100%; padding: 10px 12px; border: 1px solid var(--search-line); border-radius: var(--raio-campo); color: var(--ink); background: var(--surface-solid); font: inherit; }
+.lista-filtro { position: relative; }
+.lista-filtro summary { cursor: pointer; list-style: none; }
+.lista-filtro summary::-webkit-details-marker { display: none; }
+.lista-filtro-painel { position: absolute; right: 0; z-index: 10; width: min(340px, 85vw); max-height: 65vh; overflow: auto; padding: 16px; margin-top: 6px; background: var(--panel-solid); border: 1px solid var(--panel-line); border-radius: var(--raio-painel); box-shadow: var(--panel-shadow); }
+.lista-filtro-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lista-modos { border: 0; padding: 0; margin: 0 0 12px; }
+.lista-modos legend { position: absolute; clip-path: inset(50%); }
+.lista-modos label, .lista-escolha { display: flex; gap: 8px; align-items: center; padding: 5px 0; }
+.lista-escolhas { border-top: 1px solid var(--line); padding-top: 8px; }
+.lista-ativos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.lista-chip { color: var(--ink); background: var(--brand-soft); border: 0; border-radius: var(--raio-pilula); padding: 5px 10px; cursor: pointer; }
+.lista-status { color: var(--muted); }
+.lista-status:empty { display: none; }
+.lista-notas { list-style: none; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+.lista-nota { --nota-cor: var(--line); border: 1px solid var(--nota-cor); border-radius: 14px; background: var(--surface-solid); overflow: hidden; }
+.lista-nota-abrir { display: flex; gap: 12px; width: 100%; height: 100%; min-height: 108px; padding: 16px; text-align: left; color: var(--ink); font: inherit; background: transparent; border: 0; cursor: pointer; }
+.lista-nota-abrir:hover { background: var(--hover); }
+.lista-nota-corpo { flex: 1; min-width: 0; display: grid; align-content: start; gap: 8px; }
+.lista-nota-titulo { overflow-wrap: anywhere; }
+.lista-nota-data, .lista-nota-tags { color: var(--muted); font-size: var(--texto-pequeno); overflow-wrap: anywhere; }
+.lista-miniatura { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+.lista-cor-red { --nota-cor: #d75a5a; } .lista-cor-orange { --nota-cor: #d88438; } .lista-cor-yellow { --nota-cor: #b69a26; } .lista-cor-green { --nota-cor: #4b9a65; } .lista-cor-teal { --nota-cor: #3b9b9a; } .lista-cor-blue { --nota-cor: #578bd2; } .lista-cor-purple { --nota-cor: #9271cc; } .lista-cor-pink { --nota-cor: #d16ba0; }
+
+.nota-cabecalho { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }
+.nota-cores { border: 0; padding: 0; margin: 0; display: flex; gap: 8px; align-items: center; }
+.nota-cores legend { font-size: .875rem; margin-bottom: 8px; }
+.nota-cor { border: 2px solid transparent; border-radius: 50%; width: 26px; height: 26px; padding: 0; font-size: 0; cursor: pointer; }
+.nota-cor[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 2px; }
+.nota-cor:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.nota-cor--red { background: #d95959; } .nota-cor--orange { background: #dc8b42; } .nota-cor--yellow { background: #d6b642; } .nota-cor--green { background: #69a767; } .nota-cor--teal { background: #4ca49a; } .nota-cor--blue { background: #568dca; } .nota-cor--purple { background: #9672bb; } .nota-cor--pink { background: #cc78a7; }
+.nota-blocos { display: grid; gap: 18px; margin-bottom: 24px; }
+.nota-campo { display: block; box-sizing: border-box; width: 100%; min-height: 2.5em; resize: vertical; padding: 8px; border: 1px solid var(--line); border-radius: 6px; color: inherit; background: transparent; font: inherit; line-height: 1.5; }
+.nota-titulo { font-size: 1.5rem; font-weight: 700; }
+.nota-preservada { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 0; }
+.nota-midia { display: block; max-width: 100%; max-height: 70vh; }
+audio.nota-midia { width: 100%; }
+.nota-midia-ausente { margin: 0; }
+.nota-transcricao { display: block; margin-top: 12px; }
+.nota-transcricao span { display: block; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<main class="pagina">
+  <header class="cabecalho"><h1>Archimedes</h1><button type="button" id="choose" class="artur-botao artur-botao--quieto" hidden>Abrir outra biblioteca</button></header>
+  <input id="file" type="file" accept=".zip,application/zip" hidden>
+  <section id="empty" class="estado"><p>Abra o arquivo da biblioteca que o app enviou.</p><button type="button" id="open" class="artur-botao artur-botao--primario">Abrir biblioteca</button></section>
+  <p id="loading" class="estado" role="status" hidden>Abrindo biblioteca…</p>
+  <section id="error" class="estado" role="alert" hidden><p id="error-text"></p><button type="button" id="retry" class="artur-botao artur-botao--primario">Escolher outra biblioteca</button></section>
+  <section id="library" hidden>
+    <div id="changes" class="faixa" role="status" hidden><p id="changes-text"></p><div class="acoes"><button id="save" type="button" class="artur-botao artur-botao--primario">Salvar alterações</button><button id="discard" type="button" class="artur-botao artur-botao--quieto">Descartar alterações deste computador</button></div><div id="confirm-discard" hidden><p>Descartar todas as alterações guardadas neste computador?</p><button id="discard-yes" type="button" class="artur-botao artur-botao--quieto">Descartar alterações</button><button id="discard-no" type="button" class="artur-botao artur-botao--quieto">Cancelar</button></div></div>
+    <p id="storage-error" class="faixa" role="alert" hidden></p>
+    <div id="list-view"></div><div id="note-view" hidden></div>
+  </section>
+</main>
+<script>const zipModule = (() => {
+// O diretório central permite localizar um arquivo sem carregar a mídia do pacote.
+const decoder = new TextDecoder('utf-8', { fatal: true });
+const encoder = new TextEncoder();
+const MAX32 = 0xffffffff;
+const fail = () => { throw new Error('Arquivo ZIP inválido ou não suportado.'); };
+const u16 = (v, p) => v.getUint16(p, true);
+const u32 = (v, p) => v.getUint32(p, true);
+function u64(v, p) {
+  const value = v.getBigUint64(p, true);
+  if (value > BigInt(Number.MAX_SAFE_INTEGER)) fail();
+  return Number(value);
+}
+function view(bytes) { return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength); }
+function modifiedDate(date, time) {
+  const month = (date >> 5) & 15, day = date & 31;
+  if (!month || month > 12 || !day) return null;
+  const timestamp = new Date(1980 + (date >> 9), month - 1, day, time >> 11, (time >> 5) & 63, (time & 31) * 2);
+  return timestamp.getMonth() === month - 1 && timestamp.getDate() === day ? timestamp : null;
+}
+async function slice(file, start, length) {
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(length) || start < 0 || length < 0 || start + length > file.size) fail();
+  const bytes = new Uint8Array(await file.slice(start, start + length).arrayBuffer());
+  if (bytes.length !== length) fail();
+  return bytes;
+}
+function checksum(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let i = 0; i < 8; i++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+function extra64(extra, needs) {
+  const v = view(extra);
+  for (let p = 0; p + 4 <= extra.length;) {
+    const type = u16(v, p), length = u16(v, p + 2); p += 4;
+    if (p + length > extra.length) fail();
+    if (type === 1) {
+      let q = p;
+      return needs.map(needed => {
+        if (!needed) return null;
+        if (q + 8 > p + length) fail();
+        const n = u64(v, q); q += 8; return n;
+      });
+    }
+    p += length;
+  }
+  if (needs.some(Boolean)) fail();
+  return needs.map(() => null);
+}
+
+async function readZip(file) {
+  if (!file || typeof file.slice !== 'function' || !Number.isSafeInteger(file.size) || file.size < 22) fail();
+  const tailStart = Math.max(0, file.size - 65557);
+  const tail = await slice(file, tailStart, file.size - tailStart), tv = view(tail);
+  let end = -1;
+  for (let p = tail.length - 22; p >= 0; p--) {
+    if (u32(tv, p) === 0x06054b50 && p + 22 + u16(tv, p + 20) === tail.length) { end = p; break; }
+  }
+  if (end < 0 || u16(tv, end + 4) !== 0 || u16(tv, end + 6) !== 0 || u16(tv, end + 8) !== u16(tv, end + 10)) fail();
+  let count = u16(tv, end + 10), directorySize = u32(tv, end + 12), directoryOffset = u32(tv, end + 16);
+  if (count === 0xffff || directorySize === MAX32 || directoryOffset === MAX32) {
+    const locatorOffset = tailStart + end - 20;
+    const locator = view(await slice(file, locatorOffset, 20));
+    if (u32(locator, 0) !== 0x07064b50 || u32(locator, 4) !== 0 || u32(locator, 16) !== 1) fail();
+    const record = view(await slice(file, u64(locator, 8), 56));
+    if (u32(record, 0) !== 0x06064b50 || u64(record, 4) < 44 || u32(record, 16) !== 0 || u32(record, 20) !== 0 || u64(record, 24) !== u64(record, 32)) fail();
+    count = u64(record, 32); directorySize = u64(record, 40); directoryOffset = u64(record, 48);
+  }
+  if (directoryOffset + directorySize > tailStart + end) fail();
+  const directory = await slice(file, directoryOffset, directorySize), v = view(directory);
+  const entries = []; let p = 0;
+  for (let i = 0; i < count; i++) {
+    if (p + 46 > directory.length || u32(v, p) !== 0x02014b50) fail();
+    const flags = u16(v, p + 8), method = u16(v, p + 10), crc = u32(v, p + 16);
+    const modified = modifiedDate(u16(v, p + 14), u16(v, p + 12));
+    let compressedSize = u32(v, p + 20), size = u32(v, p + 24), offset = u32(v, p + 42);
+    const nameLength = u16(v, p + 28), extraLength = u16(v, p + 30), commentLength = u16(v, p + 32);
+    const next = p + 46 + nameLength + extraLength + commentLength;
+    if (next > directory.length || (flags & 1) || u16(v, p + 34) !== 0) fail();
+    let name;
+    try { name = decoder.decode(directory.subarray(p + 46, p + 46 + nameLength)); } catch { fail(); }
+    const extra = directory.subarray(p + 46 + nameLength, p + 46 + nameLength + extraLength);
+    const values = extra64(extra, [size === MAX32, compressedSize === MAX32, offset === MAX32]);
+    if (size === MAX32) size = values[0];
+    if (compressedSize === MAX32) compressedSize = values[1];
+    if (offset === MAX32) offset = values[2];
+    entries.push({ name, size, compressedSize, method, modified, async read() {
+      if (method !== 0 && method !== 8) fail();
+      const header = view(await slice(file, offset, 30));
+      if (u32(header, 0) !== 0x04034b50 || u16(header, 8) !== method || (u16(header, 6) & 1)) fail();
+      const start = offset + 30 + u16(header, 26) + u16(header, 28);
+      if (start + compressedSize > directoryOffset) fail();
+      const compressed = await slice(file, start, compressedSize);
+      let bytes = compressed;
+      if (method === 8) {
+        const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+      if (bytes.length !== size || checksum(bytes) !== crc) fail();
+      return bytes;
+    }});
+    p = next;
+  }
+  if (p !== directory.length) fail();
+  return entries;
+}
+
+async function writeZip(entries) {
+  if (entries.length >= 0xffff) fail();
+  const local = [], central = []; let offset = 0, centralSize = 0;
+  for (const entry of entries) {
+    const name = encoder.encode(entry.name);
+    const data = typeof entry.data === 'string' ? encoder.encode(entry.data) : new Uint8Array(await new Blob([entry.data]).arrayBuffer());
+    if (!name.length || name.length > 0xffff || data.length >= MAX32 || offset >= MAX32) fail();
+    const crc = checksum(data);
+    const header = new Uint8Array(30 + name.length), h = view(header);
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x800, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); header.set(name, 30);
+    const record = new Uint8Array(46 + name.length), c = view(record);
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x800, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, offset, true); record.set(name, 46);
+    local.push(header, data); central.push(record); offset += header.length + data.length; centralSize += record.length;
+  }
+  if (offset >= MAX32 || centralSize >= MAX32) fail();
+  const end = new Uint8Array(22), e = view(end);
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, entries.length, true); e.setUint16(10, entries.length, true); e.setUint32(12, centralSize, true); e.setUint32(16, offset, true);
+  return new Blob([...local, ...central, end], { type: 'application/zip' });
+}
+
+return { readZip, writeZip };
+})();
+const codecModule = (() => {
+// Espelho de NoteCodec e das funções de texto do núcleo.
+const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+const encoder = new TextEncoder();
+const trimSpaces = text => text.replace(/^[\t\p{Zs}\u200b]+|[\t\p{Zs}\u200b]+$/gu, '');
+const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : null;
+const characters = text => segmenter
+  ? Array.from(segmenter.segment(text), item => item.segment)
+  : (text.match(/\P{M}\p{M}*|\p{M}/gu) || []);
+const content = line => line.endsWith('\r\n') ? line.slice(0, -2) : line.endsWith('\n') ? line.slice(0, -1) : line;
+const blank = line => trimSpaces(content(line)) === '';
+
+function decodeNote(data, id = '') {
+  const bytes = typeof data === 'string' ? encoder.encode(data) : data;
+  const bom = bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
+  // Foundation remove o BOM ao decodificar UTF-8 e o reinsere na escrita.
+  const text = decoder.decode(bom ? bytes.subarray(3) : bytes);
+  const lines = text.match(/[^\n]*\n|[^\n]+$/g) || [];
+  let index = 0, fields = [], frontOriginal = null;
+  if (lines.length && content(lines[0]) === '---') {
+    const close = lines.findIndex((line, i) => i > 0 && content(line) === '---');
+    if (close >= 0) {
+      frontOriginal = lines.slice(0, close + 1).join('');
+      fields = lines.slice(1, close).flatMap(line => {
+        const s = content(line), colon = s.indexOf(':');
+        return colon < 0 ? [] : [[s.slice(0, colon), trimSpaces(s.slice(colon + 1))]];
+      });
+      index = close + 1;
+    }
+  }
+  const blocks = [], separators = []; let pending = '', initial = '';
+  while (index < lines.length) {
+    if (blank(lines[index])) { pending += lines[index++]; continue; }
+    if (blocks.length) separators.push(pending); else initial = pending;
+    pending = '';
+    const first = content(lines[index]); let end = index + 1;
+    if (first.startsWith('```') || first.startsWith('~~~')) {
+      const marker = first.slice(0, 3);
+      while (end < lines.length) if (content(lines[end++]).startsWith(marker)) break;
+    } else if (first.startsWith('<!-- archimedes:')) {
+      const name = first.slice('<!-- archimedes:'.length).split(' ')[0].replaceAll('-->', '');
+      while (end < lines.length) if (content(lines[end++]).includes(`<!-- /archimedes:${name}`)) break;
+    } else while (end < lines.length && !blank(lines[end])) end++;
+    let raw = lines.slice(index, end).join(''), ending = '';
+    if (raw.endsWith('\r\n')) { raw = raw.slice(0, -2); ending = '\r\n'; }
+    else if (raw.endsWith('\n')) { raw = raw.slice(0, -1); ending = '\n'; }
+    const normalized = raw.replaceAll('\r\n', '\n'), parts = normalized.split('\n');
+    let block;
+    const media = type => {
+      const labelPrefix = type === 'audio' ? '[Áudio · ' : '[Vídeo · ';
+      const link = parts[1] || '', split = link.indexOf('](');
+      if (!link.startsWith(labelPrefix) || split < 0 || !link.endsWith(')')) return {type:'preserved', text:normalized};
+      const b = {type, source:link.slice(split + 2, -1), durationLabel:link.slice(labelPrefix.length, split)};
+      if (type === 'audio') {
+        const middle = parts.slice(2, -1);
+        if (middle[0] === '') middle.shift();
+        if (middle.at(-1) === '') middle.pop();
+        b.transcript = middle.join('\n');
+      }
+      return b;
+    };
+    if (normalized.startsWith('<!-- archimedes:audio -->\n') && normalized.endsWith('<!-- /archimedes:audio -->')) block = media('audio');
+    else if (normalized.startsWith('<!-- archimedes:video -->\n') && normalized.endsWith('<!-- /archimedes:video -->')) block = media('video');
+    else if (!normalized.includes('\n') && normalized.startsWith('# ')) block = {type:'heading', text:normalized.slice(2)};
+    else if (!normalized.includes('\n') && normalized.startsWith('![') && normalized.includes('](') && normalized.endsWith(')')) {
+      const split = normalized.indexOf(']('); block = {type:'image', alt:normalized.slice(2, split), source:normalized.slice(split + 2, -1)};
+    } else if (/^(>|```|~~~|<|#{2,6} )/.test(normalized)) block = {type:'preserved', text:normalized};
+    else block = {type:'text', text:normalized};
+    block.original = raw; blocks.push(block); pending = ending; index = end;
+  }
+  return {id, fields, frontOriginal, blocks, initial, separators, trailing:pending, lineEnding:text.includes('\r\n') ? '\r\n' : '\n', bom};
+}
+
+function setField(note, key, value) {
+  const i = note.fields.findIndex(field => field[0] === key);
+  if (i >= 0) { if (value == null) note.fields.splice(i, 1); else note.fields[i][1] = value; }
+  else if (value != null) note.fields.push([key, value]);
+  if (note.frontOriginal != null) {
+    const lines = note.frontOriginal.split('\n');
+    let closing = lines.findLastIndex(line => line === '---' || line === '---\r');
+    if (closing > 0) {
+      const existing = lines.findIndex((line, j) => j > 0 && j < closing && line.startsWith(key + ':'));
+      if (existing >= 0) {
+        if (value == null) lines.splice(existing, 1);
+        else lines[existing] = key + ': ' + value + (lines[existing].endsWith('\r') ? '\r' : '');
+      } else if (value != null) lines.splice(closing, 0, key + ': ' + value + (lines[closing - 1].endsWith('\r') ? '\r' : ''));
+    }
+    note.frontOriginal = lines.join('\n');
+  }
+}
+function encodeNote(note) {
+  const eol = note.lineEnding;
+  let result = note.frontOriginal ?? (note.fields.length ? '---' + eol + note.fields.map(([k,v]) => `${k}: ${v}${eol}`).join('') + '---' + eol : '');
+  result += note.initial; let emitted = false;
+  note.blocks.forEach((b, i) => {
+    if (b.type === 'text' && !b.text && b.original == null) return;
+    if (emitted) result += note.separators[i - 1] ?? eol + eol;
+    emitted = true;
+    if (b.original != null) { result += b.original; return; }
+    let rendered;
+    switch (b.type) {
+      case 'heading': rendered = '# ' + b.text; break;
+      case 'text': case 'preserved': rendered = b.text; break;
+      case 'image': rendered = `![${b.alt}](${b.source})`; break;
+      case 'video': rendered = `<!-- archimedes:video -->\n[Vídeo · ${b.durationLabel}](${b.source})\n<!-- /archimedes:video -->`; break;
+      case 'audio': rendered = `<!-- archimedes:audio -->\n[Áudio · ${b.durationLabel}](${b.source})\n\n${b.transcript ? b.transcript + '\n' : ''}<!-- /archimedes:audio -->`; break;
+      default: throw new Error('Bloco desconhecido');
+    }
+    result += eol === '\r\n' ? rendered.replaceAll('\r\n', '\n').replaceAll('\n', '\r\n') : rendered;
+  });
+  result += note.trailing;
+  return encoder.encode((note.bom ? '\ufeff' : '') + result);
+}
+function applyEdit(note, edit) {
+  if (edit.operation === 'new') note = {id:edit.id, fields:[['id',edit.id],['created',edit.created],['updated',edit.created]], frontOriginal:null, blocks:[], initial:'', separators:[], trailing:'\n', lineEnding:'\n', bom:false};
+  if (['text','heading','transcript'].includes(edit.operation)) {
+    const block = note.blocks[edit.index], type = edit.operation === 'transcript' ? 'audio' : edit.operation;
+    if (!block || block.type !== type) throw new Error('Bloco inválido');
+    block[edit.operation === 'transcript' ? 'transcript' : 'text'] = edit.value; block.original = null;
+  } else if (edit.operation === 'append' || edit.operation === 'new') note.blocks.push({type:'text', text:edit.value, original:null});
+  else if (edit.operation === 'color') {
+    if (!['red','orange','yellow','green','teal','blue','purple','pink'].includes(edit.value)) throw new Error('Cor inválida');
+    setField(note, 'color', edit.value);
+  } else throw new Error('Operação inválida');
+  if (!note.fields.length) { setField(note, 'id', edit.id); setField(note, 'created', edit.created); }
+  setField(note, 'updated', edit.updated);
+  return note;
+}
+const searchable = b => b.type === 'audio' ? b.transcript : ['heading','text','preserved'].includes(b.type) ? b.text : '';
+function noteTitle(note) {
+  const first = b => searchable(b).split(/[\r\n\v\f\u0085\u2028\u2029]/u).map(trimSpaces).find(Boolean);
+  const main = note.blocks.filter(b => ['heading','text','audio'].includes(b.type)).map(first).find(Boolean);
+  const fallback = note.blocks.filter(b => b.type === 'preserved').map(first).find(Boolean);
+  const chars = characters(main || fallback || 'Nota sem texto');
+  if (chars.length <= 60) return chars.join('');
+  const prefix = chars.slice(0, 60), space = prefix.lastIndexOf(' ');
+  return (space >= 30 ? prefix.slice(0, space) : prefix).join('') + '…';
+}
+const fold = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  .replace(/ς/g, 'σ').replace(/ß/g, 'ss').replace(/[ﬀ-ﬆ]/g, ligature => ligature.toUpperCase().toLowerCase());
+function hashtags(note) {
+  const result = [];
+  for (const block of note.blocks) {
+    const text = searchable(block);
+    if (!text.includes('#')) continue;
+    const chars = characters(text);
+    for (let i=0; i<chars.length;) {
+      if (chars[i] === ']' && chars[i+1] === '(') {
+        let end=i+2, depth=1;
+        while (end < chars.length && depth) { if (chars[end] === '\\' && end+1 < chars.length) { end+=2; continue; } if (chars[end] === '(') depth++; if (chars[end] === ')') depth--; end++; }
+        if (!depth) { i=end; continue; }
+      }
+      if (chars[i] !== '#' || !/^\p{L}/u.test(chars[i+1] || '') || (i && (/^[\p{L}\p{N}]/u.test(chars[i-1]) || '_#/&'.includes(chars[i-1])))) { i++; continue; }
+      let end=i+1; while (end<chars.length && (/^[\p{L}\p{N}]/u.test(chars[end]) || chars[end] === '_' || chars[end] === '-')) end++;
+      const spelling=chars.slice(i+1,end).join('').replace(/[-_]+$/u,''); result.push({key:fold(spelling),spelling}); i=end;
+    }
+  }
+  return result;
+}
+function matchesSearch(note, query) {
+  const text=fold(note.blocks.map(searchable).join('\n'));
+  return query.split(/\p{White_Space}+/u).filter(Boolean).every(word => text.includes(fold(word)));
+}
+
+return { decodeNote, setField, encodeNote, applyEdit, noteTitle, hashtags, matchesSearch };
+})();
+const listModule = (() => {
+const { hashtags, matchesSearch, noteTitle } = codecModule;
+
+// A ordem recebida já segue o layout da biblioteca.
+function createNoteList({ container, resolveMedia, onOpen }) {
+  let notes = [], selected = new Set(), mode = 'all', generation = 0;
+  const node = (tag, className, text) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text != null) el.textContent = text;
+    return el;
+  };
+  const controls = node('div', 'lista-controles');
+  const label = node('label', 'lista-busca', 'Buscar nas notas');
+  const search = node('input'); search.type = 'search'; search.placeholder = 'Buscar nas notas';
+  label.append(search);
+  const filter = node('details', 'lista-filtro');
+  const summary = node('summary', 'artur-botao artur-botao--quieto', 'Filtrar por hashtags');
+  const panel = node('div', 'lista-filtro-painel');
+  const panelHead = node('div', 'lista-filtro-cabecalho');
+  panelHead.append(node('strong', '', 'Filtrar por hashtags'));
+  const close = node('button', 'artur-botao artur-botao--quieto', 'Fechar'); close.type = 'button';
+  close.addEventListener('click', () => { filter.open = false; summary.focus(); });
+  panelHead.append(close);
+  const hint = node('p', '', 'Mostrar notas que tenham:');
+  const modes = node('fieldset', 'lista-modos');
+  const legend = node('legend', '', 'Combinar hashtags'); modes.append(legend);
+  for (const [value, text] of [['all', 'Todas as hashtags escolhidas'], ['any', 'Qualquer hashtag escolhida']]) {
+    const l = node('label'); const input = node('input'); input.type = 'radio'; input.name = 'combinar-hashtags'; input.value = value; input.checked = value === mode;
+    input.addEventListener('change', () => { mode = value; renderResults(); }); l.append(input, document.createTextNode(text)); modes.append(l);
+  }
+  const choices = node('div', 'lista-escolhas');
+  panel.append(panelHead, hint, modes, choices); filter.append(summary, panel); controls.append(label, filter);
+  const active = node('div', 'lista-ativos');
+  const status = node('p', 'lista-status'); status.setAttribute('role', 'status');
+  const list = node('ul', 'lista-notas');
+  container.replaceChildren(controls, active, status, list);
+  search.addEventListener('input', renderResults);
+  filter.addEventListener('keydown', event => { if (event.key === 'Escape' && filter.open) { event.stopPropagation(); filter.open = false; summary.focus(); } });
+
+  function tagCatalog() {
+    const catalog = new Map();
+    for (const {note} of notes) for (const tag of hashtags(note)) if (!catalog.has(tag.key)) catalog.set(tag.key, tag.spelling);
+    return catalog;
+  }
+  function renderChoices(catalog) {
+    choices.replaceChildren();
+    if (!catalog.size) { choices.append(node('p', '', 'Nenhuma hashtag ainda.')); return; }
+    for (const [key, spelling] of [...catalog].sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'))) {
+      const l = node('label', 'lista-escolha'); const input = node('input'); input.type = 'checkbox'; input.dataset.key = key; input.checked = selected.has(key);
+      input.addEventListener('change', () => { if (input.checked) selected.add(key); else selected.delete(key); renderResults(); [...choices.querySelectorAll('input')].find(item => item.dataset.key === key)?.focus(); });
+      l.append(input, document.createTextNode('#' + spelling)); choices.append(l);
+    }
+  }
+  function renderResults() {
+    const catalog = tagCatalog();
+    selected = new Set([...selected].filter(key => catalog.has(key)));
+    renderChoices(catalog);
+    active.replaceChildren();
+    for (const key of selected) {
+      const button = node('button', 'lista-chip', '#' + catalog.get(key) + ' ×'); button.type = 'button';
+      button.setAttribute('aria-label', 'Remover filtro #' + catalog.get(key));
+      button.addEventListener('click', () => { selected.delete(key); renderResults(); }); active.append(button);
+    }
+    const filtered = notes.filter(({note}) => {
+      const tags = new Set(hashtags(note).map(tag => tag.key));
+      return matchesSearch(note, search.value) && (!selected.size || (mode === 'all' ? [...selected].every(key => tags.has(key)) : [...selected].some(key => tags.has(key))));
+    });
+    const filtering = search.value.trim() || selected.size;
+    status.textContent = !notes.length ? 'Esta biblioteca ainda não tem notas.' : !filtered.length ? 'Nenhuma nota encontrada.' : filtering ? `${filtered.length} ${filtered.length === 1 ? 'nota encontrada' : 'notas encontradas'}.` : '';
+    if (filtering && !filtered.length) {
+      const clear = node('button', 'artur-botao artur-botao--quieto', 'Limpar busca e filtros'); clear.type = 'button';
+      clear.addEventListener('click', () => { search.value = ''; selected.clear(); renderResults(); }); status.append(' ', clear);
+    }
+    const current = ++generation; list.replaceChildren();
+    for (const {note, modified} of filtered) {
+      const li = node('li', 'lista-nota');
+      const color = note.fields.find(([key]) => key === 'color')?.[1];
+      if (['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'].includes(color)) li.classList.add('lista-cor-' + color);
+      const button = node('button', 'lista-nota-abrir'); button.type = 'button'; button.addEventListener('click', () => onOpen(note));
+      const body = node('span', 'lista-nota-corpo'); body.append(node('strong', 'lista-nota-titulo', noteTitle(note)));
+      const dates = ['updated', 'created'].map(field => new Date(note.fields.find(([key]) => key === field)?.[1]));
+      const date = dates.find(value => !Number.isNaN(value.valueOf())) ?? modified;
+      if (date) {
+        const time = node('time', 'lista-nota-data', new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' }).format(date)); time.dateTime = date.toISOString(); body.append(time);
+      }
+      const unique = new Map(hashtags(note).map(tag => [tag.key, tag.spelling]));
+      if (unique.size) body.append(node('span', 'lista-nota-tags', [...unique.values()].map(tag => '#' + tag).join('  ')));
+      button.append(body); li.append(button); list.append(li);
+      const image = note.blocks.find(block => block.type === 'image');
+      if (image) makeThumbnail(image.source, button, current);
+    }
+  }
+  async function makeThumbnail(source, button, current) {
+    try {
+      const blob = await resolveMedia(source);
+      if (!blob || current !== generation) return;
+      const bitmap = await createImageBitmap(blob, { resizeWidth: 160, resizeQuality: 'high' });
+      if (current !== generation) { bitmap.close(); return; }
+      const canvas = node('canvas', 'lista-miniatura'); canvas.width = 160; canvas.height = 160;
+      const size = Math.min(bitmap.width, bitmap.height);
+      canvas.getContext('2d').drawImage(bitmap, (bitmap.width - size) / 2, (bitmap.height - size) / 2, size, size, 0, 0, 160, 160); bitmap.close();
+      canvas.setAttribute('aria-hidden', 'true'); button.append(canvas);
+    } catch { /* A nota continua acessível mesmo sem a imagem. */ }
+  }
+  return { setNotes(value) { notes = value; renderResults(); }, destroy() { generation++; container.replaceChildren(); } };
+}
+
+return { createNoteList };
+})();
+const noteViewModule = (() => {
+const { applyEdit } = codecModule;
+
+// A tela recebe a nota já decodificada e não acessa o arquivo da biblioteca.
+function createNoteView({ container, resolveMedia, onChange, onClose }) {
+  let note = null, generation = 0, urls = [];
+  const colors = [['red','Vermelho'], ['orange','Laranja'], ['yellow','Amarelo'], ['green','Verde'], ['teal','Verde-azulado'], ['blue','Azul'], ['purple','Roxo'], ['pink','Rosa']];
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+  const button = (text, action, className = 'artur-botao artur-botao--quieto') => {
+    const node = el('button', className, text); node.type = 'button'; node.addEventListener('click', action); return node;
+  };
+  function release() { generation++; urls.forEach(url => URL.revokeObjectURL(url)); urls = []; }
+  function close() { release(); note = null; container.replaceChildren(); container.hidden = true; }
+  function back() { close(); onClose(); }
+  function edit(operation, extra = {}) {
+    const now = new Date().toISOString();
+    note = applyEdit(note, { operation, id: note.id, created: now, updated: now, ...extra });
+    onChange(note);
+  }
+  function input(value, label, operation, index, className) {
+    const field = el('textarea', className);
+    field.value = value || ''; field.setAttribute('aria-label', label); field.rows = operation === 'heading' ? 1 : 3;
+    field.addEventListener('input', () => edit(operation, { index, value: field.value }));
+    return field;
+  }
+  async function media(block, target, current) {
+    try {
+      const blob = await resolveMedia(block.source);
+      if (current !== generation) return;
+      if (!blob) throw new Error('ausente');
+      const url = URL.createObjectURL(blob); urls.push(url);
+      const node = el(block.type === 'image' ? 'img' : block.type, 'nota-midia');
+      node.src = url;
+      if (block.type === 'image') node.alt = block.alt || 'Imagem da nota';
+      else { node.controls = true; node.preload = 'metadata'; }
+      node.addEventListener('error', () => { target.replaceChildren(el('p', 'nota-midia-ausente', `Não foi possível abrir ${block.type === 'image' ? 'esta imagem' : block.type === 'audio' ? 'este áudio' : 'este vídeo'}.`)); }, { once: true });
+      target.replaceChildren(node);
+    } catch {
+      if (current === generation) target.replaceChildren(el('p', 'nota-midia-ausente', `Esta ${block.type === 'image' ? 'imagem' : block.type === 'audio' ? 'gravação' : 'gravação de vídeo'} não veio no arquivo.`));
+    }
+  }
+  function render() {
+    release(); const current = generation;
+    container.replaceChildren(); container.hidden = false;
+    const header = el('div', 'nota-cabecalho');
+    header.append(button('Voltar para as notas', back));
+    const palette = el('fieldset', 'nota-cores');
+    palette.append(el('legend', '', 'Cor da nota'));
+    const selected = note.fields.find(([key]) => key === 'color')?.[1];
+    for (const [value, label] of colors) {
+      const choice = button(label, () => { edit('color', { value }); for (const b of palette.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.color === value)); }, `nota-cor nota-cor--${value}`);
+      choice.dataset.color = value; choice.setAttribute('aria-label', label); choice.setAttribute('aria-pressed', String(selected === value));
+      palette.append(choice);
+    }
+    header.append(palette); container.append(header);
+    const blocks = el('div', 'nota-blocos');
+    note.blocks.forEach((block, index) => {
+      const section = el('section', 'nota-bloco');
+      if (block.type === 'heading' || block.type === 'text') {
+        section.append(input(block.text, block.type === 'heading' ? 'Título' : 'Texto', block.type, index, block.type === 'heading' ? 'nota-campo nota-titulo' : 'nota-campo'));
+      } else if (block.type === 'preserved') {
+        section.append(el('pre', 'nota-preservada', block.text));
+      } else if (['image','audio','video'].includes(block.type)) {
+        const holder = el('div', 'nota-midia-area'); holder.append(el('p', 'nota-midia-ausente', 'Carregando mídia…')); section.append(holder); media(block, holder, current);
+        if (block.type === 'audio') {
+          const label = el('label', 'nota-transcricao'); label.append(el('span', '', 'Transcrição'));
+          label.append(input(block.transcript, 'Transcrição', 'transcript', index, 'nota-campo')); section.append(label);
+        }
+      }
+      blocks.append(section);
+    });
+    container.append(blocks, button('Acrescentar texto', () => {
+      edit('append', { value: '' }); render();
+      const fields = container.querySelectorAll('textarea'); fields[fields.length - 1]?.focus();
+    }));
+  }
+  function open(value) { note = value; render(); }
+  function newNote() {
+    const now = new Date().toISOString();
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+    note = applyEdit(null, { operation: 'new', id, created: now, updated: now, value: '' });
+    onChange(note); render(); container.querySelector('textarea')?.focus();
+    return note;
+  }
+  return { open, newNote, close, back };
+}
+
+return { createNoteView };
+})();
+const changesModule = (() => {
+const { writeZip } = zipModule;
+
+const DATABASE = 'archimedes-changes';
+const STORE = 'packages';
+
+// Cada registro guarda o conjunto completo e o estado da última exportação.
+function openChangesDatabase(indexedDB = globalThis.indexedDB) {
+  return new Promise((resolve, reject) => {
+    if (!indexedDB) return reject(new Error('O navegador não permite guardar as alterações.'));
+    const request = indexedDB.open(DATABASE, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore(STORE, { keyPath: 'packageID' });
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error('Não foi possível abrir o armazenamento do navegador. Feche outras abas e tente novamente.'));
+    request.onsuccess = () => resolve(request.result);
+  });
+}
+
+function transaction(db, mode, operation) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, mode);
+    const request = operation(tx.objectStore(STORE));
+    let result;
+    request.onsuccess = () => { result = request.result; };
+    tx.oncomplete = () => resolve(result);
+    tx.onabort = tx.onerror = () => reject(tx.error || request.error || new Error('Não foi possível guardar as alterações.'));
+  });
+}
+
+async function loadChanges(db, packageID) {
+  return (await transaction(db, 'readonly', store => store.get(packageID))) || { packageID, notes: [], saved: false };
+}
+
+async function storeChanges(db, packageID, notes, saved = false) {
+  await transaction(db, 'readwrite', store => store.put({ packageID, notes, saved }));
+}
+
+async function discardChanges(db, packageID) {
+  await transaction(db, 'readwrite', store => store.delete(packageID));
+}
+
+// notes: [{ id, base: texto original ou null, text: texto atual }].
+async function createChangesZip(packageID, notes, date = new Date()) {
+  if (typeof packageID !== 'string' || !packageID || !Array.isArray(notes)) throw new Error('Alterações inválidas.');
+  const seen = new Set();
+  const manifestNotes = notes.map(note => {
+    if (typeof note.id !== 'string' || !note.id || /[\\/]/.test(note.id) || note.id === '.' || note.id === '..' || seen.has(note.id) ||
+        (note.base !== null && typeof note.base !== 'string') || typeof note.text !== 'string') throw new Error('Alterações inválidas.');
+    seen.add(note.id);
+    return { id: note.id, file: `notes/${note.id}.md`, base: note.base };
+  });
+  const manifest = { format: 'archimedes-changes', version: 1, packageID, createdAt: date.toISOString(), notes: manifestNotes };
+  return writeZip([
+    { name: 'alteracoes.json', data: JSON.stringify(manifest) },
+    ...notes.map(note => ({ name: `notes/${note.id}.md`, data: note.text })),
+  ]);
+}
+
+function changesFilename(date = new Date()) {
+  const pad = value => String(value).padStart(2, '0');
+  return `Alteracoes Archimedes ${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}${pad(date.getMinutes())}.zip`;
+}
+
+// Deve ser chamada diretamente pelo clique, antes de qualquer espera assíncrona.
+async function saveChangesFile(packageID, notes, date = new Date(), environment = globalThis) {
+  const name = changesFilename(date);
+  let handle;
+  if (typeof environment.showSaveFilePicker === 'function') {
+    try {
+      handle = await environment.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Arquivo de alterações', accept: { 'application/zip': ['.zip'] } }] });
+    } catch (error) {
+      if (error.name !== 'SecurityError' && error.name !== 'NotSupportedError') throw error;
+    }
+  }
+  const blob = await createChangesZip(packageID, notes, date);
+  if (handle) {
+    const writable = await handle.createWritable();
+    try { await writable.write(blob); await writable.close(); }
+    catch (error) { if (typeof writable.abort === 'function') await writable.abort().catch(() => {}); throw error; }
+  } else {
+    const url = environment.URL.createObjectURL(blob);
+    try {
+      const link = environment.document.createElement('a');
+      link.href = url; link.download = name; link.hidden = true;
+      environment.document.body.appendChild(link); link.click(); link.remove();
+    } finally { environment.setTimeout(() => environment.URL.revokeObjectURL(url), 60000); }
+  }
+}
+
+return { openChangesDatabase, loadChanges, storeChanges, discardChanges, createChangesZip, changesFilename, saveChangesFile };
+})();
+const { readZip } = zipModule;
+const { decodeNote, encodeNote } = codecModule;
+const { createNoteList } = listModule;
+const { createNoteView } = noteViewModule;
+const { openChangesDatabase, loadChanges, storeChanges, discardChanges, saveChangesFile } = changesModule;
+
+const el = id => document.getElementById(id);
+const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+const states = ['empty', 'loading', 'error', 'library'];
+let opening = 0, current = null, database = null, writes = Promise.resolve();
+const theme = matchMedia('(prefers-color-scheme: dark)');
+function setTheme() { document.documentElement.dataset.tema = theme.matches ? 'escuro' : 'claro'; }
+setTheme(); theme.addEventListener('change', setTheme);
+function show(state) { for (const name of states) el(name).hidden = name !== state; el('choose').hidden = state !== 'library'; }
+function chooseFile() { el('file').value = ''; el('file').click(); }
+for (const id of ['open', 'choose', 'retry']) el(id).addEventListener('click', chooseFile);
+el('file').addEventListener('change', () => { if (el('file').files[0]) openFile(el('file').files[0]); });
+for (const name of ['dragover', 'drop']) document.addEventListener(name, event => { event.preventDefault(); if (name === 'drop' && event.dataTransfer.files[0]) openFile(event.dataTransfer.files[0]); });
+function storageError() { el('storage-error').textContent = 'Não foi possível guardar as alterações neste navegador. Salve o arquivo de alterações antes de fechar a página.'; el('storage-error').hidden = false; }
+function queueWrite(action) { writes = writes.catch(() => {}).then(action).catch(storageError); return writes; }
+function records(session) { return [...session.changed.values()].map(record => ({ ...record })); }
+function updateBanner(session) {
+  if (current !== session) return;
+  const count = session.changed.size;
+  el('changes').hidden = !count;
+  el('changes-text').textContent = session.saved ? 'Alterações salvas. Abra esse arquivo no app em Ajustes › Receber alterações.' : `${count} ${count === 1 ? 'nota alterada ainda não salva' : 'notas alteradas ainda não salvas'} no arquivo de alterações.`;
+}
+function persist(session) {
+  const snapshot = records(session), saved = session.saved;
+  if (database) return queueWrite(() => storeChanges(database, session.id, snapshot, saved));
+  storageError();
+}
+async function openFile(file) {
+  const token = ++opening; show('loading');
+  try {
+    const entries = await readZip(file);
+    const manifests = entries.filter(entry => /^(?:[^/]+\/)?pacote\.json$/.test(entry.name));
+    if (manifests.length !== 1) throw Error('package');
+    const prefix = manifests[0].name.slice(0, -'pacote.json'.length);
+    const info = JSON.parse(decoder.decode(await manifests[0].read()));
+    if (info.format !== 'archimedes-package' || info.version !== 1 || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(info.packageID)) throw Error('package');
+    const byName = new Map(entries.map(entry => [entry.name, entry]));
+    if (byName.size !== entries.length) throw Error('package');
+    const notes = await Promise.all(entries.filter(entry => entry.name.startsWith(prefix) && /^notes\/[^/]+\.md$/.test(entry.name.slice(prefix.length))).map(async entry => {
+      const id = entry.name.slice(prefix.length + 6, -3), base = decoder.decode(await entry.read());
+      return { id, base, modified: entry.modified, note: decodeNote(base, id) };
+    }));
+    let order = [];
+    const layout = byName.get(prefix + 'layout.json');
+    if (layout) { const parsed = JSON.parse(decoder.decode(await layout.read())); if (Array.isArray(parsed.order)) order = parsed.order; }
+    const rank = new Map([...new Set(order)].map((id, index) => [id, index]));
+    notes.sort((a, b) => (rank.get(a.id) ?? -1) - (rank.get(b.id) ?? -1));
+    try { database ||= await openChangesDatabase(); } catch { database = null; }
+    await writes;
+    let stored = { notes: [], saved: false };
+    if (database) { try { stored = await loadChanges(database, info.packageID); } catch { database = null; } }
+    if (token !== opening) return;
+    const session = { id: info.packageID, notes: new Map(notes.map(n => [n.id, n])), changed: new Map(), saved: stored.saved, revision: 0 };
+    const newNotes = [];
+    for (const edit of stored.notes) {
+      const original = session.notes.get(edit.id);
+      if ((original && original.base === edit.base) || (!original && edit.base === null)) {
+        const note = decodeNote(edit.text, edit.id);
+        const item = { id: edit.id, base: edit.base, modified: original?.modified, note };
+        if (original) session.notes.set(edit.id, item);
+        else newNotes.push([edit.id, item]);
+        session.changed.set(edit.id, edit);
+      }
+    }
+    session.notes = new Map([...newNotes.reverse(), ...session.notes]);
+    if (current) { current.view.close(); current.list.destroy(); }
+    current = session; el('storage-error').hidden = true; if (!database) storageError();
+    const resolveMedia = async source => {
+      if (typeof source !== 'string' || !/^\.\.\/media\/[^/]+\/[^/]+$/.test(source)) return null;
+      const entry = byName.get(prefix + source.slice(3)); if (!entry) return null;
+      const ext = source.split('.').pop().toLowerCase();
+      const types = {jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', gif:'image/gif', heic:'image/heic', heif:'image/heif', webp:'image/webp', m4a:'audio/mp4', mp4:'video/mp4', m4v:'video/mp4', mov:'video/quicktime'};
+      try { return new Blob([await entry.read()], {type: types[ext] || 'application/octet-stream'}); } catch { return null; }
+    };
+    const list = createNoteList({ container: el('list-view'), resolveMedia, onOpen: note => { el('list-view').hidden = true; view.open(note); } });
+    const refresh = () => list.setNotes([...session.notes.values()]);
+    const view = createNoteView({ container: el('note-view'), resolveMedia, onChange(note) {
+      const original = session.notes.get(note.id); const base = original ? original.base : null;
+      const text = decoder.decode(encodeNote(note));
+      if (!original) session.notes = new Map([[note.id, { id: note.id, base, note }], ...session.notes]);
+      else session.notes.set(note.id, { ...original, note });
+      if (base !== null && text === base) session.changed.delete(note.id); else session.changed.set(note.id, { id: note.id, base, text });
+      session.saved = false; session.revision++; persist(session); updateBanner(session);
+    }, onClose() { el('note-view').hidden = true; el('list-view').hidden = false; refresh(); } });
+    session.list = list; session.view = view;
+    el('list-view').hidden = false; el('note-view').hidden = true; el('confirm-discard').hidden = true;
+    refresh(); const newButton = document.createElement('button'); newButton.type = 'button'; newButton.className = 'artur-botao artur-botao--primario'; newButton.textContent = 'Nova nota'; newButton.addEventListener('click', () => { el('list-view').hidden = true; view.newNote(); }); el('list-view').prepend(newButton); updateBanner(session); show('library');
+  } catch {
+    if (token !== opening) return;
+    el('error-text').textContent = 'Não foi possível abrir esta biblioteca. Escolha novamente o arquivo enviado pelo Archimedes.'; show('error');
+  }
+}
+el('save').addEventListener('click', async () => {
+  const session = current, revision = session.revision, snapshot = records(session);
+  try {
+    await saveChangesFile(session.id, snapshot);
+    if (session.revision === revision) {
+      session.saved = true;
+      await persist(session);
+      updateBanner(session);
+    }
+  } catch (error) { if (error.name !== 'AbortError') { el('storage-error').textContent = 'Não foi possível salvar as alterações. Tente novamente.'; el('storage-error').hidden = false; } }
+});
+el('discard').addEventListener('click', () => { el('confirm-discard').hidden = false; });
+el('discard-no').addEventListener('click', () => { el('confirm-discard').hidden = true; });
+el('discard-yes').addEventListener('click', async () => {
+  const session = current, revision = session.revision;
+  if (database) { try { await writes; if (session !== current || session.revision !== revision) return; await discardChanges(database, session.id); } catch { storageError(); return; } }
+  if (session !== current || session.revision !== revision) { persist(session); return; }
+  for (const [id, item] of session.notes) {
+    if (item.base === null) session.notes.delete(id); else item.note = decodeNote(item.base, id);
+  }
+  session.changed.clear(); session.saved = false; session.revision++; session.view.back();
+  el('confirm-discard').hidden = true; updateBanner(session);
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  if (!el('confirm-discard').hidden) { el('confirm-discard').hidden = true; el('discard').focus(); }
+  else if (current && !el('note-view').hidden) { current.view.back(); }
+});
+</script>
+</body>
+</html>
