@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8rNORn//M/ffObYyO+xYkJ2/MS4LX3EAPPaJZ2QcTDU='; style-src 'sha256-V4ZjEQZo+fI79sIP+QCtOO8GXOcDl1ag6KRBXBVNSnQ='; img-src blob: data:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-311M13arYr6TrMhlOtkLqRYpQsgnnhqsAlGy497z4Mw='; style-src 'sha256-HtKxKN5sm4jCoMuiKk5hRD4pRd8Re2PVUJC1UWe8AtY='; img-src blob: data:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Archimedes</title>
 <link rel="icon" href="data:,">
 <style>/* Tokens de tema (escuro e claro): só variáveis, sem regras de elemento, classe ou id. */
@@ -233,73 +233,219 @@ button.artur-botao.artur-botao--icone { width: calc(1lh + 2 * var(--esp-3) + 2px
 .artur-botao--icone svg { width: 1em; height: 1em; }
 button.artur-botao.artur-botao[hidden] { display: none; }
 
-.pagina { max-width: 800px; margin: 0 auto; padding: 32px 24px; }
-.cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.cabecalho h1 { margin: 0; }
-.estado { margin-top: 64px; }
-.estado p { margin-bottom: 20px; }
-#library { margin-top: 48px; }
-.notas { list-style: none; padding: 0; margin: 0; }
-.notas li { padding: 16px 0; border-bottom: 1px solid var(--line); }
-@media (max-width: 500px) { .pagina { padding: 24px 16px; } .cabecalho { align-items: flex-start; flex-direction: column; } }
-.faixa { margin: 20px 0; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
-.acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+/* A classe repetida protege a peça contra regras genéricas do projeto, inclusive em toolbars. */
+:is(input, textarea).artur-campo.artur-campo {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--search-line);
+  border-radius: var(--raio-campo);
+  background: var(--surface-solid);
+  color: var(--ink);
+  font: inherit;
+}
+:is(input, textarea).artur-campo.artur-campo:focus-visible {
+  border-color: var(--brand);
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+:is(input, textarea).artur-campo.artur-campo:disabled { opacity: .5; }
+:is(input, textarea).artur-campo.artur-campo[aria-invalid="true"] { border-color: var(--error); }
 
-.lista-controles { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
-.lista-busca { display: grid; gap: 6px; flex: 1 1 240px; font-size: var(--texto-corpo); }
-.lista-busca input { width: 100%; padding: 10px 12px; border: 1px solid var(--search-line); border-radius: var(--raio-campo); color: var(--ink); background: var(--surface-solid); font: inherit; }
-.lista-filtro { position: relative; }
+:root, [data-tema="claro"] {
+  --fonte: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --page: #f5f5f7; --top: rgba(245, 245, 247, .96); --surface: #fff; --surface-solid: #fff; --card: #fff; --panel-solid: #fff;
+  --ink: #1c1c1e; --muted: #68686d; --line: rgba(28, 28, 30, .12); --panel-line: var(--line); --search-line: transparent;
+  --brand: #007aff; --brand-soft: rgba(0, 122, 255, .12); --brand-ink: #fff; --accent: #007aff; --hover: rgba(28, 28, 30, .05);
+  --nota-tinta: 18%; --raio-painel: 14px;
+}
+[data-tema="escuro"] {
+  --page: #111113; --top: rgba(17, 17, 19, .96); --surface: #1c1c1e; --surface-solid: #1c1c1e; --card: #1c1c1e; --panel-solid: #1c1c1e;
+  --ink: #f2f2f7; --muted: #aeaeb2; --line: rgba(255, 255, 255, .12); --panel-line: var(--line); --search-line: transparent;
+  --brand: #0a84ff; --brand-soft: rgba(10, 132, 255, .16); --brand-ink: #fff; --accent: #0a84ff; --hover: rgba(255, 255, 255, .08);
+  --nota-tinta: 28%;
+}
+.lista-cor-red, .nota-folha[data-color="red"], .nota-cor--red { --nota-cor: #ff3b30; }
+.lista-cor-orange, .nota-folha[data-color="orange"], .nota-cor--orange { --nota-cor: #ff9500; }
+.lista-cor-yellow, .nota-folha[data-color="yellow"], .nota-cor--yellow { --nota-cor: #ffcc00; }
+.lista-cor-green, .nota-folha[data-color="green"], .nota-cor--green { --nota-cor: #34c759; }
+.lista-cor-teal, .nota-folha[data-color="teal"], .nota-cor--teal { --nota-cor: #30b0c7; }
+.lista-cor-blue, .nota-folha[data-color="blue"], .nota-cor--blue { --nota-cor: #007aff; }
+.lista-cor-purple, .nota-folha[data-color="purple"], .nota-cor--purple { --nota-cor: #af52de; }
+.lista-cor-pink, .nota-folha[data-color="pink"], .nota-cor--pink { --nota-cor: #ff2d55; }
+body { font-size: 16px; }
+h1, h2, h3 { font-family: "Segoe UI Variable Display", var(--fonte); }
+.cabecalho { position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: minmax(145px, 1fr) minmax(0, 600px) minmax(145px, 1fr); align-items: center; gap: 16px; min-height: 72px; padding: 10px 24px; background: var(--top); border-bottom: 1px solid var(--line); }
+.cabecalho h1 { font-size: 20px; }
+.cabecalho-acoes { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.cabecalho svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.biblioteca-menu { position: relative; }
+.biblioteca-menu summary { display: grid; min-width: 44px; min-height: 44px; place-items: center; border-radius: 999px; list-style: none; cursor: pointer; }
+.biblioteca-menu summary:hover, .biblioteca-menu[open] summary { background: var(--hover); }
+.biblioteca-menu summary::-webkit-details-marker { display: none; }
+.biblioteca-painel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 21; display: grid; gap: 8px; width: min(320px, 90vw); padding: 16px; border: 1px solid var(--panel-line); border-radius: 14px; background: var(--panel-solid); box-shadow: var(--soft-shadow); }
+.biblioteca-painel > button.artur-botao.artur-botao { justify-content: flex-start; text-align: left; }
+.biblioteca-data { color: var(--muted); font-size: 13px; }
+.estado { margin: 64px auto; padding: 0 24px; max-width: 680px; text-align: center; }
+.estado-inicial { margin-top: max(80px, 15vh); }
+.area-arquivo { padding: 64px 24px; border: 2px dashed var(--line); border-radius: 14px; background: var(--surface); transition: border-color var(--duracao) var(--curva), background var(--duracao) var(--curva); }
+.area-arquivo.arrastando { border-color: var(--brand); background: var(--brand-soft); }
+.area-arquivo p { margin-bottom: 20px; }
+.privacidade { margin-top: 16px; color: var(--muted); font-size: 13px; }
+#library { max-width: 1056px; margin: 0 auto; padding: 16px 24px 96px; }
+.faixa { margin: 0 0 20px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.alteracoes { position: fixed; right: 24px; bottom: 24px; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; max-width: min(520px, calc(100vw - 32px)); padding: 12px 16px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface-solid); box-shadow: var(--soft-shadow); }
+.alteracoes p { margin: 0; }
+.alteracoes svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 640px) {
+  .cabecalho { grid-template-columns: 1fr auto; gap: 8px; padding: 10px 16px; }
+  .cabecalho-busca:not(:empty) { grid-column: 1 / -1; grid-row: 2; }
+  #library { padding: 12px 16px 96px; }
+  .alteracoes { right: 16px; bottom: 16px; }
+}
+
+.lista-busca { display: block; width: 100%; }
+.lista-busca input.artur-campo.artur-campo { width: 100%; min-height: 44px; padding-inline: 42px; border-radius: 999px; appearance: none; }
+.lista-busca input::-webkit-search-cancel-button { display: none; }
 .lista-filtro summary { cursor: pointer; list-style: none; }
 .lista-filtro summary::-webkit-details-marker { display: none; }
-.lista-filtro-painel { position: absolute; right: 0; z-index: 10; width: min(340px, 85vw); max-height: 65vh; overflow: auto; padding: 16px; margin-top: 6px; background: var(--panel-solid); border: 1px solid var(--panel-line); border-radius: var(--raio-painel); box-shadow: var(--panel-shadow); }
-.lista-filtro-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lista-filtro-painel { position: fixed; inset: 0 auto 0 0; z-index: 20; width: min(340px, 90vw); overflow: auto; padding: 20px; background: var(--panel-solid); border-right: 1px solid var(--panel-line); box-shadow: var(--panel-shadow); }
+.lista-filtro-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.lista-filtro-cabecalho h2 { margin: 0; }
 .lista-modos { border: 0; padding: 0; margin: 0 0 12px; }
 .lista-modos legend { position: absolute; clip-path: inset(50%); }
-.lista-modos label, .lista-escolha { display: flex; gap: 8px; align-items: center; padding: 5px 0; }
+.lista-modos label, .lista-escolha { display: flex; gap: 8px; align-items: center; padding: 7px 0; }
 .lista-escolhas { border-top: 1px solid var(--line); padding-top: 8px; }
+.lista-rapida { max-width: 600px; margin: 24px auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-solid); }
+.lista-rapida-iniciar { width: 100%; padding: 16px; border: 0; border-radius: inherit; color: var(--muted); background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.lista-rapida-form { padding: 12px; }
+.lista-rapida-form:not([hidden]) { display: grid; gap: 8px; justify-items: end; }
+.lista-rapida-form .artur-campo { width: 100%; }
+.lista-rapida-form textarea { resize: vertical; }
+.lista-rapida-form .artur-campo.lista-rapida-titulo { font-weight: 700; }
 .lista-ativos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.lista-chip { color: var(--ink); background: var(--brand-soft); border: 0; border-radius: var(--raio-pilula); padding: 5px 10px; cursor: pointer; }
-.lista-status { color: var(--muted); }
+.lista-chip, .lista-nota-tag { color: var(--ink); background: var(--brand-soft); border: 0; border-radius: 999px; padding: 4px 9px; }
+.lista-chip { cursor: pointer; }
+.lista-status { color: var(--muted); font-size: var(--texto-pequeno); }
 .lista-status:empty { display: none; }
-.lista-notas { list-style: none; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
-.lista-nota { --nota-cor: var(--line); border: 1px solid var(--nota-cor); border-radius: 14px; background: var(--surface-solid); overflow: hidden; }
-.lista-nota-abrir { display: flex; gap: 12px; width: 100%; height: 100%; min-height: 108px; padding: 16px; text-align: left; color: var(--ink); font: inherit; background: transparent; border: 0; cursor: pointer; }
-.lista-nota-abrir:hover { background: var(--hover); }
-.lista-nota-corpo { flex: 1; min-width: 0; display: grid; align-content: start; gap: 8px; }
+.lista-resultados { margin-inline: auto; }
+.lista-resultados:not(:has(.lista-notas > :nth-child(5))) { max-width: 752px; }
+.lista-resultados:has(.lista-notas > :nth-child(2):last-child) { max-width: 496px; }
+.lista-resultados:has(.lista-notas > :only-child) { max-width: 320px; }
+.lista-notas { list-style: none; padding: 0; margin: 16px 0 0; columns: 240px; column-gap: 16px; }
+.lista-nota { break-inside: avoid; margin: 0 0 16px; border: 1px solid var(--nota-cor, var(--line)); border-radius: 14px; background: color-mix(in srgb, var(--nota-cor, var(--surface-solid)) var(--nota-tinta), var(--surface-solid)); overflow: hidden; transition: transform 160ms, box-shadow 160ms; }
+.lista-nota:hover { transform: translateY(-1px); box-shadow: 0 4px 14px #0002; }
+.lista-nota-abrir { position: relative; display: block; width: 100%; padding: 0; text-align: left; color: var(--ink); font: inherit; background: transparent; border: 0; cursor: pointer; }
+.lista-nota-abrir:focus-visible { outline-offset: -3px; border-radius: 13px; }
+.lista-nota-corpo { display: grid; gap: 10px; padding: 16px; }
 .lista-nota-titulo { overflow-wrap: anywhere; }
-.lista-nota-data, .lista-nota-tags { color: var(--muted); font-size: var(--texto-pequeno); overflow-wrap: anywhere; }
-.lista-miniatura { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
-.lista-cor-red { --nota-cor: #d75a5a; } .lista-cor-orange { --nota-cor: #d88438; } .lista-cor-yellow { --nota-cor: #b69a26; } .lista-cor-green { --nota-cor: #4b9a65; } .lista-cor-teal { --nota-cor: #3b9b9a; } .lista-cor-blue { --nota-cor: #578bd2; } .lista-cor-purple { --nota-cor: #9271cc; } .lista-cor-pink { --nota-cor: #d16ba0; }
+.lista-nota-previa { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.lista-nota-data, .lista-nota-tags, .lista-nota-audio { color: var(--muted); font-size: var(--texto-pequeno); overflow-wrap: anywhere; }
+.lista-nota-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.lista-nota-audio { display: flex; align-items: center; gap: 5px; }
+.lista-nota-audio svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.lista-miniatura { display: block; width: 100%; max-height: 240px; object-fit: cover; }
+.lista-alterada { position: absolute; z-index: 1; top: 10px; right: 10px; width: 9px; height: 9px; background: var(--brand); border-radius: 50%; box-shadow: 0 0 0 2px var(--surface-solid); }
+@media (prefers-reduced-motion: reduce) { .lista-nota { transition: none; } .lista-nota:hover { transform: none; } }
+.lista-busca { position: relative; }
+.lista-busca svg, .lista-filtro summary svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lista-busca-lupa { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.lista-busca-limpar { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); padding: 4px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.lista-filtro summary { display: flex; align-items: center; gap: 6px; }
 
-.nota-cabecalho { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }
-.nota-cores { border: 0; padding: 0; margin: 0; display: flex; gap: 8px; align-items: center; }
-.nota-cores legend { font-size: .875rem; margin-bottom: 8px; }
-.nota-cor { border: 2px solid transparent; border-radius: 50%; width: 26px; height: 26px; padding: 0; font-size: 0; cursor: pointer; }
-.nota-cor[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 2px; }
-.nota-cor:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.nota-cor--red { background: #d95959; } .nota-cor--orange { background: #dc8b42; } .nota-cor--yellow { background: #d6b642; } .nota-cor--green { background: #69a767; } .nota-cor--teal { background: #4ca49a; } .nota-cor--blue { background: #568dca; } .nota-cor--purple { background: #9672bb; } .nota-cor--pink { background: #cc78a7; }
-.nota-blocos { display: grid; gap: 18px; margin-bottom: 24px; }
-.nota-campo { display: block; box-sizing: border-box; width: 100%; min-height: 2.5em; resize: vertical; padding: 8px; border: 1px solid var(--line); border-radius: 6px; color: inherit; background: transparent; font: inherit; line-height: 1.5; }
-.nota-titulo { font-size: 1.5rem; font-weight: 700; }
-.nota-preservada { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 0; }
-.nota-midia { display: block; max-width: 100%; max-height: 70vh; }
-audio.nota-midia { width: 100%; }
-.nota-midia-ausente { margin: 0; }
+html:has(#note-view[open]) { overflow: hidden; }
+#note-view { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 24px; border: 0; overflow: hidden; background: rgb(0 0 0 / .55); }
+#note-view[open] { display: flex; justify-content: center; align-items: center; animation: nota-entrada .18s ease-out; }
+#note-view::backdrop { background: transparent; }
+.nota-folha { display: flex; flex-direction: column; width: min(100%, 720px); max-height: 90dvh; overflow: hidden; border-radius: 14px; background: color-mix(in srgb, var(--nota-cor, var(--surface-solid)) var(--nota-tinta), var(--surface-solid)); color: var(--ink); }
+.nota-cabecalho { display: flex; flex: none; justify-content: flex-end; padding: 12px 16px 0; }
+.nota-fechar { display: grid; place-items: center; border: 0; background: transparent; color: inherit; border-radius: 50%; width: 36px; height: 36px; cursor: pointer; }
+.nota-fechar svg { width: 22px; height: 22px; }
+.nota-fechar:hover { background: rgb(127 127 127 / .12); }
+.nota-erro-movimento { flex: none; margin: 0 32px 12px; font-size: .875rem; }
+.nota-erro-movimento:empty { margin: 0; }
+.nota-conteudo { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.nota-conteudo.rolando { scrollbar-color: rgb(127 127 127 / .35) transparent; }
+.nota-conteudo::-webkit-scrollbar { width: 6px; }
+.nota-conteudo::-webkit-scrollbar-track { background: transparent; }
+.nota-conteudo::-webkit-scrollbar-thumb { border-radius: 6px; background: transparent; }
+.nota-conteudo.rolando::-webkit-scrollbar-thumb { background: rgb(127 127 127 / .35); }
+.nota-blocos { position: relative; display: grid; gap: 18px; padding: 0 32px; }
+.nota-bloco { min-width: 0; position: relative; }
+.nota-alca { position: absolute; top: 0; left: -26px; display: grid; place-items: center; width: 24px; height: 32px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--muted); cursor: grab; opacity: 0; touch-action: none; }
+.nota-alca svg { width: 18px; height: 18px; stroke-width: 3; }
+.nota-bloco:hover .nota-alca, .nota-bloco:focus-within .nota-alca, .nota-arrastando .nota-alca { opacity: 1; }
+.nota-alca:hover { background: rgb(127 127 127 / .12); }
+.nota-alca:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.nota-alca:active { cursor: grabbing; }
+.nota-arrastando { opacity: .5; }
+.nota-indicador { position: absolute; z-index: 5; height: 2px; background: var(--accent); transform: translateY(-1px); pointer-events: none; }
+.nota-indicador[hidden] { display: none; }
+.nota-campo { display: block; box-sizing: border-box; field-sizing: content; width: 100%; min-height: 1lh; overflow: hidden; resize: none; padding: 0 0 0 12px; border: 0; border-left: 2px solid transparent; outline: none; color: inherit; background: transparent; font: inherit; font-size: 1rem; line-height: 1.6; }
+.nota-campo:focus { border-left-color: var(--accent, #007aff); }
+.nota-titulo { font-family: "Segoe UI Variable Display", var(--fonte); font-size: 1.75rem; font-weight: 700; line-height: 1.25; }
+.nota-preservada { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; line-height: 1.6; margin: 0; padding: 16px; border-radius: 10px; background: rgb(127 127 127 / .12); }
+.nota-info { position: relative; float: right; margin: 8px; z-index: 1; }
+.nota-info-botao { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid currentColor; border-radius: 50%; color: inherit; cursor: help; }
+.nota-info-dica { display: none; position: absolute; right: 0; top: calc(100% + 8px); width: 210px; padding: 8px 10px; border-radius: 6px; background: var(--ink, #222); color: var(--surface-solid, white); font-size: .875rem; z-index: 2; }
+.nota-info-botao:hover + .nota-info-dica, .nota-info-botao:focus-visible + .nota-info-dica { display: block; }
+.nota-blocos:has(.nota-info-botao:hover) .nota-info-botao:not(:hover) + .nota-info-dica { display: none; }
+.nota-midia { display: block; width: 100%; max-height: 65vh; object-fit: contain; border-radius: 10px; }
+.nota-midia-ausente { display: flex; align-items: center; gap: 12px; max-width: 280px; min-height: 100px; box-sizing: border-box; padding: 16px; border-radius: 10px; background: rgb(127 127 127 / .13); color: var(--muted); }
+.nota-midia-ausente svg, .nota-audio-info svg { width: 24px; height: 24px; flex: none; }
+.nota-audio { padding: 14px; border-radius: 10px; background: rgb(127 127 127 / .12); }
+.nota-audio-info { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+audio.nota-midia { max-height: none; }
 .nota-transcricao { display: block; margin-top: 12px; }
-.nota-transcricao span { display: block; margin-bottom: 6px; }
+.nota-transcricao > span { display: block; margin: 0 0 6px 14px; font-size: .875rem; color: var(--muted); }
+.nota-rodape { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 24px 32px; }
+.nota-cores { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.nota-cores legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.nota-cor { border: 1px solid rgb(127 127 127 / .35); border-radius: 50%; width: 24px; height: 24px; padding: 0; font-size: 0; background: var(--nota-cor); cursor: pointer; }
+.nota-cor[aria-pressed="true"] { outline: 2px solid var(--accent, #007aff); outline-offset: 2px; }
+.nota-cor:focus-visible, .nota-fechar:focus-visible { outline: 2px solid var(--accent, #007aff); outline-offset: 3px; }
+.nota-cor--none { background: linear-gradient(135deg, transparent 46%, currentColor 47% 53%, transparent 54%), var(--surface-solid); color: var(--muted); }
+.nota-rodape-acoes { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.nota-data { color: var(--muted); font-size: .8rem; }
+.nota-data:empty { display: none; }
+@keyframes nota-entrada { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 639px) { #note-view { padding: 0; } .nota-folha { width: 100%; height: 100%; max-height: none; border-radius: 0; } .nota-blocos { padding-right: 20px; } .nota-rodape { padding: 24px 20px; } }
+@media (any-pointer: coarse) { .nota-blocos { padding-left: 44px; } .nota-alca { left: -38px; width: 36px; height: 36px; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #note-view[open] { animation: none; } }
 </style>
 </head>
 <body>
 <main class="pagina">
-  <header class="cabecalho"><h1>Archimedes</h1><button type="button" id="choose" class="artur-botao artur-botao--quieto" hidden>Abrir outra biblioteca</button></header>
+  <header class="cabecalho">
+    <h1>Archimedes</h1>
+    <div id="header-search" class="cabecalho-busca"></div>
+    <div class="cabecalho-acoes">
+      <div id="header-tags"></div>
+      <details id="library-menu" class="biblioteca-menu" hidden>
+        <summary class="artur-botao artur-botao--icone" aria-label="Menu da biblioteca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg></summary>
+        <div class="biblioteca-painel">
+          <p id="library-date" class="biblioteca-data"></p>
+          <button type="button" id="choose" class="artur-botao artur-botao--quieto">Abrir outro arquivo</button>
+          <button type="button" id="discard" class="artur-botao artur-botao--quieto">Descartar alterações deste computador</button>
+          <div id="confirm-discard" hidden><p>Descartar todas as alterações guardadas neste computador?</p><div class="acoes"><button id="discard-yes" type="button" class="artur-botao artur-botao--quieto">Descartar alterações</button><button id="discard-no" type="button" class="artur-botao artur-botao--quieto">Cancelar</button></div></div>
+          <button type="button" id="close-menu" class="artur-botao artur-botao--quieto">Fechar</button>
+        </div>
+      </details>
+    </div>
+  </header>
   <input id="file" type="file" accept=".zip,application/zip" hidden>
-  <section id="empty" class="estado"><p>Abra o arquivo da biblioteca que o app enviou.</p><button type="button" id="open" class="artur-botao artur-botao--primario">Abrir biblioteca</button></section>
+  <section id="empty" class="estado estado-inicial"><div id="drop-zone" class="area-arquivo"><p>Solte aqui o arquivo da biblioteca ou escolha no computador.</p><button type="button" id="open" class="artur-botao artur-botao--primario">Escolher arquivo</button></div><p class="privacidade">Nada sai deste computador.</p></section>
   <p id="loading" class="estado" role="status" hidden>Abrindo biblioteca…</p>
-  <section id="error" class="estado" role="alert" hidden><p id="error-text"></p><button type="button" id="retry" class="artur-botao artur-botao--primario">Escolher outra biblioteca</button></section>
+  <section id="error" class="estado" role="alert" hidden><p id="error-text"></p><button type="button" id="retry" class="artur-botao artur-botao--primario">Escolher outro arquivo</button></section>
   <section id="library" hidden>
-    <div id="changes" class="faixa" role="status" hidden><p id="changes-text"></p><div class="acoes"><button id="save" type="button" class="artur-botao artur-botao--primario">Salvar alterações</button><button id="discard" type="button" class="artur-botao artur-botao--quieto">Descartar alterações deste computador</button></div><div id="confirm-discard" hidden><p>Descartar todas as alterações guardadas neste computador?</p><button id="discard-yes" type="button" class="artur-botao artur-botao--quieto">Descartar alterações</button><button id="discard-no" type="button" class="artur-botao artur-botao--quieto">Cancelar</button></div></div>
+    <div id="changes" class="alteracoes" hidden>
+      <p id="changes-text" role="status"></p>
+      <button id="save" type="button" class="artur-botao artur-botao--primario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"></path></svg>Salvar alterações</button>
+      <button id="close-changes" type="button" class="artur-botao artur-botao--quieto" hidden>Fechar</button>
+    </div>
     <p id="storage-error" class="faixa" role="alert" hidden></p>
-    <div id="list-view"></div><div id="note-view" hidden></div>
+    <div id="list-view"></div><dialog id="note-view" aria-label="Nota"></dialog>
   </section>
 </main>
 <script>const zipModule = (() => {
@@ -549,12 +695,39 @@ function encodeNote(note) {
   result += note.trailing;
   return encoder.encode((note.bom ? '\ufeff' : '') + result);
 }
+
+class BlockMoveError extends Error {}
+
+function preservesBlockBoundaries(note, blocks) {
+  // Os separadores ficam na posição original, como no Swift. Verifica se cada trecho continua inteiro ao reabrir.
+  const { lineEnding } = note;
+  const body = { ...note, frontOriginal: `---${lineEnding}---${lineEnding}` };
+  const expected = blocks.flatMap(block => {
+    if (block.original != null) return [block.original];
+    const single = { ...body, blocks: [block], initial: '', trailing: '' };
+    return decodeNote(encodeNote(single)).blocks.map(({ original }) => original);
+  });
+  const actual = decodeNote(encodeNote({ ...body, blocks })).blocks;
+  return actual.length === expected.length && actual.every((block, index) => block.original === expected[index]);
+}
+
 function applyEdit(note, edit) {
   if (edit.operation === 'new') note = {id:edit.id, fields:[['id',edit.id],['created',edit.created],['updated',edit.created]], frontOriginal:null, blocks:[], initial:'', separators:[], trailing:'\n', lineEnding:'\n', bom:false};
   if (['text','heading','transcript'].includes(edit.operation)) {
     const block = note.blocks[edit.index], type = edit.operation === 'transcript' ? 'audio' : edit.operation;
     if (!block || block.type !== type) throw new Error('Bloco inválido');
     block[edit.operation === 'transcript' ? 'transcript' : 'text'] = edit.value; block.original = null;
+  } else if (edit.operation === 'move') {
+    const blocks = [...note.blocks];
+    for (const {index, destination} of edit.moves ?? [edit]) {
+      if (!Number.isInteger(index) || !Number.isInteger(destination)) throw new Error('Posição inválida');
+      if (index < 0 || index >= blocks.length) continue;
+      const target = Math.min(Math.max(destination, 0), blocks.length);
+      const [block] = blocks.splice(index, 1);
+      blocks.splice(target - (index < target ? 1 : 0), 0, block);
+    }
+    if (blocks.some((block, index) => block !== note.blocks[index]) && !preservesBlockBoundaries(note, blocks)) throw new BlockMoveError();
+    note.blocks = blocks;
   } else if (edit.operation === 'append' || edit.operation === 'new') note.blocks.push({type:'text', text:edit.value, original:null});
   else if (edit.operation === 'color') {
     if (!['red','orange','yellow','green','teal','blue','purple','pink'].includes(edit.value)) throw new Error('Cor inválida');
@@ -600,31 +773,46 @@ function matchesSearch(note, query) {
   return query.split(/\p{White_Space}+/u).filter(Boolean).every(word => text.includes(fold(word)));
 }
 
-return { decodeNote, setField, encodeNote, applyEdit, noteTitle, hashtags, matchesSearch };
+return { decodeNote, setField, encodeNote, BlockMoveError, applyEdit, noteTitle, hashtags, matchesSearch };
 })();
 const listModule = (() => {
 const { hashtags, matchesSearch, noteTitle } = codecModule;
 
 // A ordem recebida já segue o layout da biblioteca.
-function createNoteList({ container, resolveMedia, onOpen }) {
+function createNoteList({ container, resolveMedia, onOpen, onCreate, onShowTags, searchContainer, tagsContainer }) {
   let notes = [], selected = new Set(), mode = 'all', generation = 0;
+  const noteButtons = new Map();
   const node = (tag, className, text) => {
     const el = document.createElement(tag);
     if (className) el.className = className;
     if (text != null) el.textContent = text;
     return el;
   };
-  const controls = node('div', 'lista-controles');
-  const label = node('label', 'lista-busca', 'Buscar nas notas');
-  const search = node('input'); search.type = 'search'; search.placeholder = 'Buscar nas notas';
-  label.append(search);
+  const searchBox = node('div', 'lista-busca');
+  const search = node('input', 'artur-campo'); search.type = 'search'; search.placeholder = 'Buscar nas notas'; search.setAttribute('aria-label', 'Buscar nas notas');
+  const icon = (pathData, className) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); if (className) svg.setAttribute('class', className);
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', pathData); svg.append(path); return svg;
+  };
+  const clearSearch = node('button', 'lista-busca-limpar'); clearSearch.type = 'button'; clearSearch.setAttribute('aria-label', 'Limpar busca'); clearSearch.hidden = true;
+  clearSearch.append(icon('M6 6l12 12M18 6L6 18'));
+  clearSearch.addEventListener('click', () => { search.value = ''; clearSearch.hidden = true; renderResults(); search.focus(); });
+  searchBox.append(icon('M21 21l-4.4-4.4M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0', 'lista-busca-lupa'), search, clearSearch);
   const filter = node('details', 'lista-filtro');
-  const summary = node('summary', 'artur-botao artur-botao--quieto', 'Filtrar por hashtags');
+  const summary = node('summary', 'artur-botao artur-botao--quieto'); summary.append(icon('M9 3L7 21M17 3l-2 18M4 9h16M3 15h16'), document.createTextNode('Hashtags'));
   const panel = node('div', 'lista-filtro-painel');
   const panelHead = node('div', 'lista-filtro-cabecalho');
-  panelHead.append(node('strong', '', 'Filtrar por hashtags'));
+  panelHead.append(node('h2', '', 'Hashtags'));
   const close = node('button', 'artur-botao artur-botao--quieto', 'Fechar'); close.type = 'button';
-  close.addEventListener('click', () => { filter.open = false; summary.focus(); });
+  function closeFilter(restoreFocus = false) {
+    if (!filter.open) return false;
+    filter.open = false;
+    if (restoreFocus) summary.focus();
+    return true;
+  }
+  close.addEventListener('click', () => closeFilter(true));
+  summary.addEventListener('click', () => { if (!filter.open) onShowTags(); });
+  filter.addEventListener('toggle', () => { if (filter.open) close.focus(); });
   panelHead.append(close);
   const hint = node('p', '', 'Mostrar notas que tenham:');
   const modes = node('fieldset', 'lista-modos');
@@ -634,26 +822,47 @@ function createNoteList({ container, resolveMedia, onOpen }) {
     input.addEventListener('change', () => { mode = value; renderResults(); }); l.append(input, document.createTextNode(text)); modes.append(l);
   }
   const choices = node('div', 'lista-escolhas');
-  panel.append(panelHead, hint, modes, choices); filter.append(summary, panel); controls.append(label, filter);
+  panel.append(panelHead, hint, modes, choices); filter.append(summary, panel);
+  searchContainer.replaceChildren(searchBox); tagsContainer.replaceChildren(filter);
+  const quick = node('div', 'lista-rapida');
+  const start = node('button', 'lista-rapida-iniciar', 'Escrever uma nota…'); start.type = 'button';
+  const form = node('div', 'lista-rapida-form'); form.hidden = true;
+  const title = node('input', 'artur-campo lista-rapida-titulo'); title.placeholder = 'Título'; title.setAttribute('aria-label', 'Título');
+  const text = node('textarea', 'artur-campo'); text.placeholder = 'Escreva uma nota…'; text.setAttribute('aria-label', 'Texto'); text.rows = 3;
+  const finish = node('button', 'artur-botao artur-botao--quieto', 'Fechar'); finish.type = 'button';
+  function finishQuick() {
+    if (form.hidden) return;
+    const heading = title.value.trim() ? title.value : '';
+    const body = text.value.trim() ? text.value : '';
+    form.hidden = true; start.hidden = false; title.value = ''; text.value = '';
+    if (heading || body) onCreate(heading, body);
+  }
+  start.addEventListener('click', () => { start.hidden = true; form.hidden = false; title.focus(); });
+  finish.addEventListener('click', () => { finishQuick(); start.focus(); });
+  form.addEventListener('keydown', event => { if (event.key === 'Escape') { event.stopPropagation(); finishQuick(); start.focus(); } });
+  form.append(title, text, finish); quick.append(start, form);
+  const outside = event => { if (!quick.contains(event.target)) finishQuick(); };
+  document.addEventListener('click', outside);
   const active = node('div', 'lista-ativos');
   const status = node('p', 'lista-status'); status.setAttribute('role', 'status');
   const list = node('ul', 'lista-notas');
-  container.replaceChildren(controls, active, status, list);
-  search.addEventListener('input', renderResults);
-  filter.addEventListener('keydown', event => { if (event.key === 'Escape' && filter.open) { event.stopPropagation(); filter.open = false; summary.focus(); } });
+  const results = node('div', 'lista-resultados');
+  results.append(active, status, list);
+  container.replaceChildren(quick, results);
+  search.addEventListener('input', () => { clearSearch.hidden = !search.value; renderResults(); });
 
   function tagCatalog() {
     const catalog = new Map();
-    for (const {note} of notes) for (const tag of hashtags(note)) if (!catalog.has(tag.key)) catalog.set(tag.key, tag.spelling);
+    for (const {note} of notes) for (const tag of new Map(hashtags(note).map(tag => [tag.key, tag])).values()) { const entry = catalog.get(tag.key); if (entry) entry.count++; else catalog.set(tag.key, { spelling: tag.spelling, count: 1 }); }
     return catalog;
   }
   function renderChoices(catalog) {
     choices.replaceChildren();
     if (!catalog.size) { choices.append(node('p', '', 'Nenhuma hashtag ainda.')); return; }
-    for (const [key, spelling] of [...catalog].sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'))) {
+    for (const [key, { spelling, count }] of [...catalog].sort((a, b) => a[1].spelling.localeCompare(b[1].spelling, 'pt-BR'))) {
       const l = node('label', 'lista-escolha'); const input = node('input'); input.type = 'checkbox'; input.dataset.key = key; input.checked = selected.has(key);
       input.addEventListener('change', () => { if (input.checked) selected.add(key); else selected.delete(key); renderResults(); [...choices.querySelectorAll('input')].find(item => item.dataset.key === key)?.focus(); });
-      l.append(input, document.createTextNode('#' + spelling)); choices.append(l);
+      l.append(input, document.createTextNode('#' + spelling + ' (' + count + ')')); choices.append(l);
     }
   }
   function renderResults() {
@@ -662,34 +871,44 @@ function createNoteList({ container, resolveMedia, onOpen }) {
     renderChoices(catalog);
     active.replaceChildren();
     for (const key of selected) {
-      const button = node('button', 'lista-chip', '#' + catalog.get(key) + ' ×'); button.type = 'button';
-      button.setAttribute('aria-label', 'Remover filtro #' + catalog.get(key));
-      button.addEventListener('click', () => { selected.delete(key); renderResults(); }); active.append(button);
+      const button = node('button', 'lista-chip', '#' + catalog.get(key).spelling + ' ×'); button.type = 'button';
+      button.setAttribute('aria-label', 'Remover filtro #' + catalog.get(key).spelling);
+      button.addEventListener('click', () => { selected.delete(key); renderResults(); (active.querySelector('button') || summary).focus(); }); active.append(button);
     }
     const filtered = notes.filter(({note}) => {
       const tags = new Set(hashtags(note).map(tag => tag.key));
       return matchesSearch(note, search.value) && (!selected.size || (mode === 'all' ? [...selected].every(key => tags.has(key)) : [...selected].some(key => tags.has(key))));
     });
     const filtering = search.value.trim() || selected.size;
-    status.textContent = !notes.length ? 'Esta biblioteca ainda não tem notas.' : !filtered.length ? 'Nenhuma nota encontrada.' : filtering ? `${filtered.length} ${filtered.length === 1 ? 'nota encontrada' : 'notas encontradas'}.` : '';
+    status.textContent = !notes.length ? 'Esta biblioteca ainda não tem notas.' : !filtered.length ? 'Nenhuma nota encontrada.' : `${filtered.length} ${filtered.length === 1 ? 'nota' : 'notas'}`;
     if (filtering && !filtered.length) {
       const clear = node('button', 'artur-botao artur-botao--quieto', 'Limpar busca e filtros'); clear.type = 'button';
-      clear.addEventListener('click', () => { search.value = ''; selected.clear(); renderResults(); }); status.append(' ', clear);
+      clear.addEventListener('click', () => { search.value = ''; clearSearch.hidden = true; selected.clear(); renderResults(); search.focus(); }); status.append(' ', clear);
     }
-    const current = ++generation; list.replaceChildren();
-    for (const {note, modified} of filtered) {
+    const current = ++generation; list.replaceChildren(); noteButtons.clear();
+    for (const {note, modified, changed} of filtered) {
       const li = node('li', 'lista-nota');
       const color = note.fields.find(([key]) => key === 'color')?.[1];
       if (['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'].includes(color)) li.classList.add('lista-cor-' + color);
-      const button = node('button', 'lista-nota-abrir'); button.type = 'button'; button.addEventListener('click', () => onOpen(note));
-      const body = node('span', 'lista-nota-corpo'); body.append(node('strong', 'lista-nota-titulo', noteTitle(note)));
-      const dates = ['updated', 'created'].map(field => new Date(note.fields.find(([key]) => key === field)?.[1]));
-      const date = dates.find(value => !Number.isNaN(value.valueOf())) ?? modified;
-      if (date) {
-        const time = node('time', 'lista-nota-data', new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' }).format(date)); time.dateTime = date.toISOString(); body.append(time);
+      const button = node('button', 'lista-nota-abrir'); button.type = 'button';
+      button.addEventListener('click', () => { finishQuick(); closeFilter(); onOpen(note); });
+      noteButtons.set(note.id, button);
+      if (changed) { const dot = node('span', 'lista-alterada'); dot.setAttribute('role', 'img'); dot.setAttribute('aria-label', 'Nota alterada'); button.append(dot); }
+      const body = node('span', 'lista-nota-corpo');
+      const heading = note.blocks.find(block => block.type === 'heading' && block.text.trim());
+      body.append(node('strong', 'lista-nota-titulo', heading ? heading.text : noteTitle(note)));
+      const preview = note.blocks.filter(block => block.type === 'text' || block.type === 'audio').map(block => block.type === 'audio' ? block.transcript : block.text).filter(Boolean).join('\n');
+      if (preview && (heading || preview.trim() !== noteTitle(note))) body.append(node('span', 'lista-nota-previa', preview));
+      const audioCount = note.blocks.filter(block => block.type === 'audio').length;
+      if (audioCount) {
+        const audio = node('span', 'lista-nota-audio');
+        audio.append(icon('M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4'), document.createTextNode(`${audioCount} ${audioCount === 1 ? 'áudio' : 'áudios'}`)); body.append(audio);
       }
       const unique = new Map(hashtags(note).map(tag => [tag.key, tag.spelling]));
-      if (unique.size) body.append(node('span', 'lista-nota-tags', [...unique.values()].map(tag => '#' + tag).join('  ')));
+      if (unique.size) { const tags = node('span', 'lista-nota-tags'); for (const tag of unique.values()) tags.append(node('span', 'lista-nota-tag', '#' + tag)); body.append(tags); }
+      const dates = ['updated', 'created'].map(field => new Date(note.fields.find(([key]) => key === field)?.[1]));
+      const date = dates.find(value => !Number.isNaN(value.valueOf())) ?? modified;
+      if (date) { const time = node('time', 'lista-nota-data', new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' }).format(date)); time.dateTime = date.toISOString(); body.append(time); }
       button.append(body); li.append(button); list.append(li);
       const image = note.blocks.find(block => block.type === 'image');
       if (image) makeThumbnail(image.source, button, current);
@@ -699,26 +918,39 @@ function createNoteList({ container, resolveMedia, onOpen }) {
     try {
       const blob = await resolveMedia(source);
       if (!blob || current !== generation) return;
-      const bitmap = await createImageBitmap(blob, { resizeWidth: 160, resizeQuality: 'high' });
+      const bitmap = await createImageBitmap(blob, { resizeWidth: 480, resizeQuality: 'high' });
       if (current !== generation) { bitmap.close(); return; }
-      const canvas = node('canvas', 'lista-miniatura'); canvas.width = 160; canvas.height = 160;
-      const size = Math.min(bitmap.width, bitmap.height);
-      canvas.getContext('2d').drawImage(bitmap, (bitmap.width - size) / 2, (bitmap.height - size) / 2, size, size, 0, 0, 160, 160); bitmap.close();
-      canvas.setAttribute('aria-hidden', 'true'); button.append(canvas);
+      const canvas = node('canvas', 'lista-miniatura'); canvas.width = bitmap.width; canvas.height = bitmap.height;
+      canvas.getContext('2d').drawImage(bitmap, 0, 0); bitmap.close();
+      canvas.setAttribute('aria-hidden', 'true'); button.prepend(canvas);
     } catch { /* A nota continua acessível mesmo sem a imagem. */ }
   }
-  return { setNotes(value) { notes = value; renderResults(); }, destroy() { generation++; container.replaceChildren(); } };
+
+  return {
+    setNotes(value) { notes = value; renderResults(); },
+    focusNote(id) { (noteButtons.get(id) || search).focus(); },
+    closeFilter,
+    destroy() {
+      generation++;
+      document.removeEventListener('click', outside);
+      searchContainer.replaceChildren(); tagsContainer.replaceChildren(); container.replaceChildren();
+    },
+  };
 }
 
 return { createNoteList };
 })();
 const noteViewModule = (() => {
-const { applyEdit } = codecModule;
+const { applyEdit, BlockMoveError, setField } = codecModule;
 
 // A tela recebe a nota já decodificada e não acessa o arquivo da biblioteca.
 function createNoteView({ container, resolveMedia, onChange, onClose }) {
-  let note = null, generation = 0, urls = [];
-  const colors = [['red','Vermelho'], ['orange','Laranja'], ['yellow','Amarelo'], ['green','Verde'], ['teal','Verde-azulado'], ['blue','Azul'], ['purple','Roxo'], ['pink','Rosa']];
+  let note = null, generation = 0, urls = [], closing = null, modified = null, pressedBackdrop = false;
+  let cancelDrag = null;
+  const animationPreference = matchMedia('(prefers-reduced-motion: reduce)');
+  const autoSize = CSS.supports('field-sizing', 'content');
+  const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' });
+  const colors = [['','Sem cor'], ['red','Vermelho'], ['orange','Laranja'], ['yellow','Amarelo'], ['green','Verde'], ['teal','Azul-esverdeado'], ['blue','Azul'], ['purple','Roxo'], ['pink','Rosa']];
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -729,18 +961,61 @@ function createNoteView({ container, resolveMedia, onChange, onClose }) {
     const node = el('button', className, text); node.type = 'button'; node.addEventListener('click', action); return node;
   };
   function release() { generation++; urls.forEach(url => URL.revokeObjectURL(url)); urls = []; }
-  function close() { release(); note = null; container.replaceChildren(); container.hidden = true; }
-  function back() { close(); onClose(); }
+  function close() {
+    cancelDrag?.();
+    closing?.cancel();
+    closing = null;
+    release();
+    note = null;
+    modified = null;
+    pressedBackdrop = false;
+    container.close();
+    container.replaceChildren();
+  }
+  function back() {
+    if (!note || closing) return;
+    cancelDrag?.();
+    const id = note.id;
+    const finish = () => { close(); onClose(id); };
+    if (animationPreference.matches) { finish(); return; }
+    closing = container.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' });
+    closing.finished.then(finish, () => {});
+  }
+  function updateDate() {
+    const value = note.fields.find(([key]) => key === 'updated')?.[1];
+    const date = new Date(value);
+    modified.textContent = Number.isNaN(date.getTime()) ? '' : `Alterada em ${dateFormat.format(date)}`;
+  }
   function edit(operation, extra = {}) {
     const now = new Date().toISOString();
     note = applyEdit(note, { operation, id: note.id, created: now, updated: now, ...extra });
     onChange(note);
+    updateDate();
   }
-  function input(value, label, operation, index, className) {
+  function resize(field) { field.style.height = 'auto'; field.style.height = `${field.scrollHeight}px`; }
+  function input(value, label, operation, section, className) {
     const field = el('textarea', className);
-    field.value = value || ''; field.setAttribute('aria-label', label); field.rows = operation === 'heading' ? 1 : 3;
-    field.addEventListener('input', () => edit(operation, { index, value: field.value }));
+    field.value = value || ''; field.setAttribute('aria-label', label); field.rows = 1;
+    field.addEventListener('input', () => { if (!autoSize) resize(field); edit(operation, { index: [...section.parentNode.children].filter(node => node.classList.contains('nota-bloco')).indexOf(section), value: field.value }); });
+    if (!autoSize) requestAnimationFrame(() => resize(field));
     return field;
+  }
+  function icon(type) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '1.7'); svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round'); svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const paths = {
+      audio: 'M3 10v4m3-7v10m3-14v18m3-16v14m3-11v8m3-12v16m3-10v4',
+      video: 'M4 5h12v14H4z M16 10l4-3v10l-4-3z',
+      image: 'M4 5h16v14H4z M4 16l5-5 4 4 2-2 5 5 M15 9h.01',
+      close: 'M6 6l12 12M18 6L6 18',
+      handle: 'M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01',
+    };
+    path.setAttribute('d', paths[type]);
+    svg.append(path); return svg;
+  }
+  function placeholder(type, message) {
+    const box = el('div', 'nota-midia-ausente'); box.append(icon(type), el('span', '', message)); return box;
   }
   async function media(block, target, current) {
     try {
@@ -752,56 +1027,204 @@ function createNoteView({ container, resolveMedia, onChange, onClose }) {
       node.src = url;
       if (block.type === 'image') node.alt = block.alt || 'Imagem da nota';
       else { node.controls = true; node.preload = 'metadata'; }
-      node.addEventListener('error', () => { target.replaceChildren(el('p', 'nota-midia-ausente', `Não foi possível abrir ${block.type === 'image' ? 'esta imagem' : block.type === 'audio' ? 'este áudio' : 'este vídeo'}.`)); }, { once: true });
-      target.replaceChildren(node);
+      node.addEventListener('error', () => { target.replaceChildren(placeholder(block.type, `Não foi possível abrir ${block.type === 'image' ? 'esta imagem' : block.type === 'audio' ? 'este áudio' : 'este vídeo'}.`)); }, { once: true });
+      if (block.type === 'audio') {
+        const card = el('div', 'nota-audio'); const info = el('div', 'nota-audio-info');
+        info.append(icon('audio'), el('span', '', block.durationLabel || 'Áudio')); card.append(info, node); target.replaceChildren(card);
+      } else target.replaceChildren(node);
     } catch {
-      if (current === generation) target.replaceChildren(el('p', 'nota-midia-ausente', `Esta ${block.type === 'image' ? 'imagem' : block.type === 'audio' ? 'gravação' : 'gravação de vídeo'} não veio no arquivo.`));
+      if (current === generation) target.replaceChildren(placeholder(block.type, `Esta ${block.type === 'image' ? 'imagem' : block.type === 'audio' ? 'gravação' : 'gravação de vídeo'} não veio no arquivo.`));
     }
   }
   function render() {
     release(); const current = generation;
-    container.replaceChildren(); container.hidden = false;
+    const sheet = el('div', 'nota-folha');
+    const setColor = value => { sheet.dataset.color = value || ''; };
+    const selected = note.fields.find(([key]) => key === 'color')?.[1]; setColor(selected);
     const header = el('div', 'nota-cabecalho');
-    header.append(button('Voltar para as notas', back));
-    const palette = el('fieldset', 'nota-cores');
-    palette.append(el('legend', '', 'Cor da nota'));
-    const selected = note.fields.find(([key]) => key === 'color')?.[1];
-    for (const [value, label] of colors) {
-      const choice = button(label, () => { edit('color', { value }); for (const b of palette.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.color === value)); }, `nota-cor nota-cor--${value}`);
-      choice.dataset.color = value; choice.setAttribute('aria-label', label); choice.setAttribute('aria-pressed', String(selected === value));
-      palette.append(choice);
-    }
-    header.append(palette); container.append(header);
+    const closeButton = button('', back, 'nota-fechar');
+    closeButton.autofocus = true;
+    closeButton.setAttribute('aria-label', 'Fechar nota');
+    closeButton.append(icon('close'));
+    header.append(closeButton); sheet.append(header);
+    const moveError = el('p', 'nota-erro-movimento');
+    moveError.setAttribute('role', 'status');
+    sheet.append(moveError);
+    const content = el('div', 'nota-conteudo');
+    let scrollTimer;
+    content.addEventListener('scroll', () => {
+      content.classList.add('rolando'); clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => content.classList.remove('rolando'), 800);
+    });
     const blocks = el('div', 'nota-blocos');
+    const sections = () => [...blocks.querySelectorAll(':scope > .nota-bloco')];
+    function move(section, destination, preventScroll = false) {
+      const items = sections(), index = items.indexOf(section);
+      if (destination === index || destination === index + 1) return;
+      try { edit('move', { index, destination }); }
+      catch (error) {
+        if (!(error instanceof BlockMoveError)) throw error;
+        moveError.textContent = 'Mover para essa posição juntaria trechos da nota. Escolha outra posição.';
+        return;
+      }
+      moveError.textContent = '';
+      blocks.insertBefore(section, items[destination] || null);
+      section.querySelector('.nota-alca').focus({ preventScroll });
+    }
+    function addHandle(section) {
+      const handle = el('button', 'nota-alca');
+      handle.type = 'button';
+      handle.setAttribute('aria-label', 'Mover bloco'); handle.append(icon('handle'));
+      handle.setAttribute('aria-keyshortcuts', 'ArrowUp ArrowDown');
+      handle.addEventListener('keydown', event => {
+        if (cancelDrag) return;
+        const index = sections().indexOf(section);
+        if (event.key === 'ArrowUp' && index > 0) { event.preventDefault(); move(section, index - 1); }
+        if (event.key === 'ArrowDown' && index < sections().length - 1) { event.preventDefault(); move(section, index + 2); }
+      });
+      handle.addEventListener('pointerdown', event => {
+        if (event.button !== 0 || !event.isPrimary || cancelDrag || closing) return;
+        event.preventDefault(); handle.focus({ preventScroll: true });
+        const { clientX: startX, clientY: startY, pointerId } = event;
+        let dragging = false, destination = -1, pointerY = startY, scrollFrame = 0;
+        const indicator = el('div', 'nota-indicador'); indicator.hidden = true; blocks.append(indicator);
+        const cleanup = () => {
+          cancelDrag = null;
+          cancelAnimationFrame(scrollFrame);
+          indicator.remove();
+          section.classList.remove('nota-arrastando');
+          handle.removeEventListener('pointermove', update);
+          handle.removeEventListener('pointerup', finish);
+          handle.removeEventListener('pointercancel', cancel);
+          handle.removeEventListener('lostpointercapture', cancel);
+          if (handle.hasPointerCapture(pointerId)) handle.releasePointerCapture(pointerId);
+        };
+        const showDestination = () => {
+          const items = sections();
+          destination = items.findIndex(item => {
+            const rect = item.getBoundingClientRect();
+            return pointerY < rect.top + rect.height / 2;
+          });
+          if (destination < 0) destination = items.length;
+          const next = items[destination]?.getBoundingClientRect();
+          const previous = items[destination - 1]?.getBoundingClientRect();
+          const anchor = next || previous;
+          const y = next && previous ? (next.top + previous.bottom) / 2 : next?.top ?? previous.bottom;
+          const origin = blocks.getBoundingClientRect();
+          indicator.style.left = `${anchor.left - origin.left}px`;
+          indicator.style.width = `${anchor.width}px`;
+          indicator.style.top = `${y - origin.top}px`;
+          indicator.hidden = false;
+        };
+        const scrollNearEdge = () => {
+          scrollFrame = 0;
+          const viewport = content.getBoundingClientRect();
+          const before = content.scrollTop;
+          if (pointerY < viewport.top + 40) content.scrollTop -= 12;
+          else if (pointerY > viewport.bottom - 40) content.scrollTop += 12;
+          if (content.scrollTop === before) return;
+          showDestination();
+          scrollFrame = requestAnimationFrame(scrollNearEdge);
+        };
+        const update = e => {
+          if (e.pointerId !== pointerId) return;
+          if (!dragging && Math.hypot(e.clientX - startX, e.clientY - startY) < 5) return;
+          dragging = true; section.classList.add('nota-arrastando');
+          pointerY = e.clientY;
+          showDestination();
+          if (!scrollFrame) scrollFrame = requestAnimationFrame(scrollNearEdge);
+        };
+        const finish = e => {
+          if (e.pointerId !== pointerId) return;
+          if (dragging) { pointerY = e.clientY; showDestination(); }
+          cleanup();
+          if (dragging) move(section, destination, true);
+        };
+        const cancel = e => { if (e.pointerId === pointerId) cleanup(); };
+        handle.setPointerCapture(pointerId);
+        cancelDrag = cleanup;
+        handle.addEventListener('pointermove', update); handle.addEventListener('pointerup', finish); handle.addEventListener('pointercancel', cancel); handle.addEventListener('lostpointercapture', cancel);
+      });
+      section.prepend(handle);
+    }
     note.blocks.forEach((block, index) => {
       const section = el('section', 'nota-bloco');
+      addHandle(section);
       if (block.type === 'heading' || block.type === 'text') {
-        section.append(input(block.text, block.type === 'heading' ? 'Título' : 'Texto', block.type, index, block.type === 'heading' ? 'nota-campo nota-titulo' : 'nota-campo'));
+        section.append(input(block.text, block.type === 'heading' ? 'Título' : 'Texto', block.type, section, block.type === 'heading' ? 'nota-campo nota-titulo' : 'nota-campo'));
       } else if (block.type === 'preserved') {
-        section.append(el('pre', 'nota-preservada', block.text));
+        const info = el('span', 'nota-info'); const help = el('span', 'nota-info-botao', '?');
+        help.tabIndex = 0; help.setAttribute('role', 'img'); help.setAttribute('aria-label', 'Sobre este trecho'); help.setAttribute('aria-describedby', `nota-ajuda-${index}`);
+        const tip = el('span', 'nota-info-dica', 'Este trecho só pode ser editado no app.'); tip.id = `nota-ajuda-${index}`; tip.setAttribute('role', 'tooltip'); info.append(help, tip);
+        for (const event of ['pointerleave', 'blur']) help.addEventListener(event, () => { tip.hidden = false; });
+        section.append(info, el('pre', 'nota-preservada', block.text));
       } else if (['image','audio','video'].includes(block.type)) {
-        const holder = el('div', 'nota-midia-area'); holder.append(el('p', 'nota-midia-ausente', 'Carregando mídia…')); section.append(holder); media(block, holder, current);
+        const holder = el('div', 'nota-midia-area'); holder.append(el('p', '', 'Carregando mídia…')); section.append(holder); media(block, holder, current);
         if (block.type === 'audio') {
           const label = el('label', 'nota-transcricao'); label.append(el('span', '', 'Transcrição'));
-          label.append(input(block.transcript, 'Transcrição', 'transcript', index, 'nota-campo')); section.append(label);
+          label.append(input(block.transcript, 'Transcrição', 'transcript', section, 'nota-campo')); section.append(label);
         }
       }
       blocks.append(section);
     });
-    container.append(blocks, button('Acrescentar texto', () => {
-      edit('append', { value: '' }); render();
-      const fields = container.querySelectorAll('textarea'); fields[fields.length - 1]?.focus();
-    }));
+    content.append(blocks);
+    const footer = el('div', 'nota-rodape'); const palette = el('fieldset', 'nota-cores'); palette.append(el('legend', '', 'Cor da nota'));
+    for (const [value, label] of colors) {
+      const choice = button(label, () => {
+        if (choice.getAttribute('aria-pressed') === 'true') return;
+        if (value) edit('color', { value });
+        else {
+          setField(note, 'color', null);
+          setField(note, 'updated', new Date().toISOString());
+          onChange(note);
+          updateDate();
+        }
+        setColor(value);
+        for (const b of palette.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.color === value));
+      }, `nota-cor nota-cor--${value || 'none'}`);
+      choice.dataset.color = value; choice.setAttribute('aria-label', label); choice.setAttribute('aria-pressed', String((selected || '') === value)); palette.append(choice);
+    }
+    const add = button('Acrescentar texto', () => {
+      edit('append', { value: '' });
+      const section = el('section', 'nota-bloco');
+      addHandle(section);
+      const field = input('', 'Texto', 'text', section, 'nota-campo');
+      section.append(field);
+      blocks.append(section);
+      field.focus();
+    });
+    modified = el('span', 'nota-data');
+    updateDate();
+    const actions = el('div', 'nota-rodape-acoes');
+    actions.append(modified, button('Fechar', back));
+    footer.append(palette, add, actions);
+    content.append(footer);
+    sheet.append(content);
+    container.replaceChildren(sheet);
   }
-  function open(value) { note = value; render(); }
-  function newNote() {
+  function open(value) {
+    note = value;
+    render();
+    container.showModal();
+  }
+  container.onpointerdown = event => { pressedBackdrop = event.target === container; };
+  container.onclick = event => { if (pressedBackdrop && event.target === container) back(); };
+  container.oncancel = event => {
+    event.preventDefault();
+    if (cancelDrag) { cancelDrag(); return; }
+    const tip = [...container.querySelectorAll('.nota-info-dica')].find(item => item.getClientRects().length);
+    if (tip) tip.hidden = true;
+    else back();
+  };
+  function create(title = '', text = '') {
     const now = new Date().toISOString();
     const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
-    note = applyEdit(null, { operation: 'new', id, created: now, updated: now, value: '' });
-    onChange(note); render(); container.querySelector('textarea')?.focus();
-    return note;
+    let created = applyEdit(null, { operation: 'new', id, created: now, updated: now, value: title || text });
+    if (title) created.blocks[0].type = 'heading';
+    if (title && text) created = applyEdit(created, { operation: 'append', id, created: now, updated: now, value: text });
+    onChange(created); return created;
   }
-  return { open, newNote, close, back };
+  return { open, create, close };
 }
 
 return { createNoteView };
@@ -910,11 +1333,32 @@ let opening = 0, current = null, database = null, writes = Promise.resolve();
 const theme = matchMedia('(prefers-color-scheme: dark)');
 function setTheme() { document.documentElement.dataset.tema = theme.matches ? 'escuro' : 'claro'; }
 setTheme(); theme.addEventListener('change', setTheme);
-function show(state) { for (const name of states) el(name).hidden = name !== state; el('choose').hidden = state !== 'library'; }
+function show(state) {
+  for (const name of states) el(name).hidden = name !== state;
+  for (const id of ['library-menu', 'header-search', 'header-tags']) el(id).hidden = state !== 'library';
+  if (state !== 'library') { closeMenu(); current?.list.closeFilter(); }
+}
+function closeMenu(restoreFocus = false) {
+  el('confirm-discard').hidden = true;
+  el('library-menu').open = false;
+  if (restoreFocus) el('library-menu').querySelector('summary').focus();
+}
 function chooseFile() { el('file').value = ''; el('file').click(); }
 for (const id of ['open', 'choose', 'retry']) el(id).addEventListener('click', chooseFile);
 el('file').addEventListener('change', () => { if (el('file').files[0]) openFile(el('file').files[0]); });
-for (const name of ['dragover', 'drop']) document.addEventListener(name, event => { event.preventDefault(); if (name === 'drop' && event.dataTransfer.files[0]) openFile(event.dataTransfer.files[0]); });
+for (const name of ['dragover', 'drop']) document.addEventListener(name, event => {
+  event.preventDefault();
+  if (name === 'drop') { el('drop-zone').classList.remove('arrastando'); if (event.dataTransfer.files[0]) openFile(event.dataTransfer.files[0]); }
+});
+el('drop-zone').addEventListener('dragover', () => el('drop-zone').classList.add('arrastando'));
+el('drop-zone').addEventListener('dragleave', event => { if (!el('drop-zone').contains(event.relatedTarget)) el('drop-zone').classList.remove('arrastando'); });
+el('library-menu').querySelector('summary').addEventListener('click', () => {
+  if (el('library-menu').open) el('confirm-discard').hidden = true;
+  else current?.list.closeFilter();
+});
+el('close-menu').addEventListener('click', () => closeMenu(true));
+el('choose').addEventListener('click', () => closeMenu(true));
+el('close-changes').addEventListener('click', () => { el('changes').hidden = true; });
 function storageError() { el('storage-error').textContent = 'Não foi possível guardar as alterações neste navegador. Salve o arquivo de alterações antes de fechar a página.'; el('storage-error').hidden = false; }
 function queueWrite(action) { writes = writes.catch(() => {}).then(action).catch(storageError); return writes; }
 function records(session) { return [...session.changed.values()].map(record => ({ ...record })); }
@@ -922,15 +1366,21 @@ function updateBanner(session) {
   if (current !== session) return;
   const count = session.changed.size;
   el('changes').hidden = !count;
-  el('changes-text').textContent = session.saved ? 'Alterações salvas. Abra esse arquivo no app em Ajustes › Receber alterações.' : `${count} ${count === 1 ? 'nota alterada ainda não salva' : 'notas alteradas ainda não salvas'} no arquivo de alterações.`;
+  el('changes-text').textContent = session.saved ? 'Alterações salvas. Abra o arquivo no app em Ajustes › Receber alterações.' : `${count} ${count === 1 ? 'nota alterada' : 'notas alteradas'}`;
+  el('save').hidden = session.saved; el('close-changes').hidden = !session.saved; el('discard').hidden = !count;
 }
 function persist(session) {
   const snapshot = records(session), saved = session.saved;
   if (database) return queueWrite(() => storeChanges(database, session.id, snapshot, saved));
   storageError();
 }
+function refresh(session) {
+  session.list.setNotes([...session.notes.values()].map(item => ({ ...item, changed: session.changed.has(item.id) && !session.saved })));
+}
 async function openFile(file) {
-  const token = ++opening; show('loading');
+  const token = ++opening;
+  current?.view.close();
+  show('loading');
   try {
     const entries = await readZip(file);
     const manifests = entries.filter(entry => /^(?:[^/]+\/)?pacote\.json$/.test(entry.name));
@@ -968,7 +1418,6 @@ async function openFile(file) {
     }
     session.notes = new Map([...newNotes.reverse(), ...session.notes]);
     if (current) { current.view.close(); current.list.destroy(); }
-    current = session; el('storage-error').hidden = true; if (!database) storageError();
     const resolveMedia = async source => {
       if (typeof source !== 'string' || !/^\.\.\/media\/[^/]+\/[^/]+$/.test(source)) return null;
       const entry = byName.get(prefix + source.slice(3)); if (!entry) return null;
@@ -976,8 +1425,12 @@ async function openFile(file) {
       const types = {jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', gif:'image/gif', heic:'image/heic', heif:'image/heif', webp:'image/webp', m4a:'audio/mp4', mp4:'video/mp4', m4v:'video/mp4', mov:'video/quicktime'};
       try { return new Blob([await entry.read()], {type: types[ext] || 'application/octet-stream'}); } catch { return null; }
     };
-    const list = createNoteList({ container: el('list-view'), resolveMedia, onOpen: note => { el('list-view').hidden = true; view.open(note); } });
-    const refresh = () => list.setNotes([...session.notes.values()]);
+    const list = createNoteList({
+      container: el('list-view'), searchContainer: el('header-search'), tagsContainer: el('header-tags'), resolveMedia,
+      onOpen(note) { closeMenu(); view.open(note); },
+      onCreate(title, text) { view.create(title, text); refresh(session); },
+      onShowTags: closeMenu,
+    });
     const view = createNoteView({ container: el('note-view'), resolveMedia, onChange(note) {
       const original = session.notes.get(note.id); const base = original ? original.base : null;
       const text = decoder.decode(encodeNote(note));
@@ -985,10 +1438,13 @@ async function openFile(file) {
       else session.notes.set(note.id, { ...original, note });
       if (base !== null && text === base) session.changed.delete(note.id); else session.changed.set(note.id, { id: note.id, base, text });
       session.saved = false; session.revision++; persist(session); updateBanner(session);
-    }, onClose() { el('note-view').hidden = true; el('list-view').hidden = false; refresh(); } });
+    }, onClose(id) { refresh(session); list.focusNote(id); } });
     session.list = list; session.view = view;
-    el('list-view').hidden = false; el('note-view').hidden = true; el('confirm-discard').hidden = true;
-    refresh(); const newButton = document.createElement('button'); newButton.type = 'button'; newButton.className = 'artur-botao artur-botao--primario'; newButton.textContent = 'Nova nota'; newButton.addEventListener('click', () => { el('list-view').hidden = true; view.newNote(); }); el('list-view').prepend(newButton); updateBanner(session); show('library');
+    current = session;
+    el('storage-error').hidden = true;
+    if (!database) storageError();
+    el('library-date').textContent = file.lastModified ? `Arquivo aberto: ${new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' }).format(new Date(file.lastModified))}` : '';
+    refresh(session); updateBanner(session); show('library');
   } catch {
     if (token !== opening) return;
     el('error-text').textContent = 'Não foi possível abrir esta biblioteca. Escolha novamente o arquivo enviado pelo Archimedes.'; show('error');
@@ -1001,12 +1457,12 @@ el('save').addEventListener('click', async () => {
     if (session.revision === revision) {
       session.saved = true;
       await persist(session);
-      updateBanner(session);
+      if (current === session) { updateBanner(session); refresh(session); }
     }
   } catch (error) { if (error.name !== 'AbortError') { el('storage-error').textContent = 'Não foi possível salvar as alterações. Tente novamente.'; el('storage-error').hidden = false; } }
 });
-el('discard').addEventListener('click', () => { el('confirm-discard').hidden = false; });
-el('discard-no').addEventListener('click', () => { el('confirm-discard').hidden = true; });
+el('discard').addEventListener('click', () => { el('confirm-discard').hidden = false; el('discard-no').focus(); });
+el('discard-no').addEventListener('click', () => { el('confirm-discard').hidden = true; el('discard').focus(); });
 el('discard-yes').addEventListener('click', async () => {
   const session = current, revision = session.revision;
   if (database) { try { await writes; if (session !== current || session.revision !== revision) return; await discardChanges(database, session.id); } catch { storageError(); return; } }
@@ -1014,14 +1470,15 @@ el('discard-yes').addEventListener('click', async () => {
   for (const [id, item] of session.notes) {
     if (item.base === null) session.notes.delete(id); else item.note = decodeNote(item.base, id);
   }
-  session.changed.clear(); session.saved = false; session.revision++; session.view.back();
-  el('confirm-discard').hidden = true; updateBanner(session);
+  session.changed.clear(); session.saved = false; session.revision++;
+  session.view.close(); refresh(session); closeMenu(true); updateBanner(session);
 });
 
 document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape') return;
+  if (event.key !== 'Escape' || el('note-view').open) return;
   if (!el('confirm-discard').hidden) { el('confirm-discard').hidden = true; el('discard').focus(); }
-  else if (current && !el('note-view').hidden) { current.view.back(); }
+  else if (el('library-menu').open) closeMenu(true);
+  else if (current?.list.closeFilter(true)) event.preventDefault();
 });
 </script>
 </body>
