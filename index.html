@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-311M13arYr6TrMhlOtkLqRYpQsgnnhqsAlGy497z4Mw='; style-src 'sha256-HtKxKN5sm4jCoMuiKk5hRD4pRd8Re2PVUJC1UWe8AtY='; img-src blob: data:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y7Jngo4evl+Ivw+dLGyu33lOrRKRhK2r4k7aWlHpgnk='; style-src 'sha256-GZ8lU3K25oNh0qmMLIYQGien80/CkyhCyzZuT59YJzQ='; img-src blob: data:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Archimedes</title>
 <link rel="icon" href="data:,">
 <style>/* Tokens de tema (escuro e claro): só variáveis, sem regras de elemento, classe ou id. */
@@ -305,6 +305,11 @@ h1, h2, h3 { font-family: "Segoe UI Variable Display", var(--fonte); }
   .alteracoes { right: 16px; bottom: 16px; }
 }
 
+.continuar { display: grid; justify-items: center; gap: 12px; margin: 0 auto 24px; max-width: 520px; text-align: center; }
+.continuar p { margin: 0; color: var(--muted); }
+.biblioteca-opcao { display: flex; align-items: center; gap: 8px; padding: 6px 0; cursor: pointer; }
+.biblioteca-opcao[hidden] { display: none; }
+
 .lista-busca { display: block; width: 100%; }
 .lista-busca input.artur-campo.artur-campo { width: 100%; min-height: 44px; padding-inline: 42px; border-radius: 999px; appearance: none; }
 .lista-busca input::-webkit-search-cancel-button { display: none; }
@@ -358,7 +363,7 @@ html:has(#note-view[open]) { overflow: hidden; }
 #note-view { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 24px; border: 0; overflow: hidden; background: rgb(0 0 0 / .55); }
 #note-view[open] { display: flex; justify-content: center; align-items: center; animation: nota-entrada .18s ease-out; }
 #note-view::backdrop { background: transparent; }
-.nota-folha { display: flex; flex-direction: column; width: min(100%, 720px); max-height: 90dvh; overflow: hidden; border-radius: 14px; background: color-mix(in srgb, var(--nota-cor, var(--surface-solid)) var(--nota-tinta), var(--surface-solid)); color: var(--ink); }
+.nota-folha { --folha-fundo: color-mix(in srgb, var(--nota-cor, var(--surface-solid)) var(--nota-tinta), var(--surface-solid)); display: flex; flex-direction: column; width: min(100%, 720px); max-height: 90dvh; overflow: hidden; border-radius: 14px; background: var(--folha-fundo); color: var(--ink); }
 .nota-cabecalho { display: flex; flex: none; justify-content: flex-end; padding: 12px 16px 0; }
 .nota-fechar { display: grid; place-items: center; border: 0; background: transparent; color: inherit; border-radius: 50%; width: 36px; height: 36px; cursor: pointer; }
 .nota-fechar svg { width: 22px; height: 22px; }
@@ -379,9 +384,12 @@ html:has(#note-view[open]) { overflow: hidden; }
 .nota-alca:hover { background: rgb(127 127 127 / .12); }
 .nota-alca:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .nota-alca:active { cursor: grabbing; }
-.nota-arrastando { opacity: .5; }
-.nota-indicador { position: absolute; z-index: 5; height: 2px; background: var(--accent); transform: translateY(-1px); pointer-events: none; }
-.nota-indicador[hidden] { display: none; }
+.nota-ordenando > .nota-bloco { transition: transform .18s cubic-bezier(.2, .8, .2, 1); }
+.nota-ordenando > .nota-bloco.nota-erguido { transition: none; z-index: 10; border-radius: 10px; background: var(--folha-fundo); box-shadow: 0 10px 30px rgb(0 0 0 / .18), 0 2px 6px rgb(0 0 0 / .12); cursor: grabbing; }
+.nota-ordenando > .nota-bloco:not(.nota-erguido) { transition: transform .18s cubic-bezier(.2, .8, .2, 1); }
+.nota-sem-transicao > .nota-bloco { transition: none !important; }
+.nota-erguido .nota-alca { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .nota-ordenando > .nota-bloco { transition: none; } }
 .nota-campo { display: block; box-sizing: border-box; field-sizing: content; width: 100%; min-height: 1lh; overflow: hidden; resize: none; padding: 0 0 0 12px; border: 0; border-left: 2px solid transparent; outline: none; color: inherit; background: transparent; font: inherit; font-size: 1rem; line-height: 1.6; }
 .nota-campo:focus { border-left-color: var(--accent, #007aff); }
 .nota-titulo { font-family: "Segoe UI Variable Display", var(--fonte); font-size: 1.75rem; font-weight: 700; line-height: 1.25; }
@@ -426,6 +434,7 @@ audio.nota-midia { max-height: none; }
         <summary class="artur-botao artur-botao--icone" aria-label="Menu da biblioteca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg></summary>
         <div class="biblioteca-painel">
           <p id="library-date" class="biblioteca-data"></p>
+          <label id="autosave-row" class="biblioteca-opcao" hidden><input id="autosave" type="checkbox"> Salvar sozinho</label>
           <button type="button" id="choose" class="artur-botao artur-botao--quieto">Abrir outro arquivo</button>
           <button type="button" id="discard" class="artur-botao artur-botao--quieto">Descartar alterações deste computador</button>
           <div id="confirm-discard" hidden><p>Descartar todas as alterações guardadas neste computador?</p><div class="acoes"><button id="discard-yes" type="button" class="artur-botao artur-botao--quieto">Descartar alterações</button><button id="discard-no" type="button" class="artur-botao artur-botao--quieto">Cancelar</button></div></div>
@@ -435,13 +444,13 @@ audio.nota-midia { max-height: none; }
     </div>
   </header>
   <input id="file" type="file" accept=".zip,application/zip" hidden>
-  <section id="empty" class="estado estado-inicial"><div id="drop-zone" class="area-arquivo"><p>Solte aqui o arquivo da biblioteca ou escolha no computador.</p><button type="button" id="open" class="artur-botao artur-botao--primario">Escolher arquivo</button></div><p class="privacidade">Nada sai deste computador.</p></section>
+  <section id="empty" class="estado estado-inicial"><div id="resume" class="continuar" hidden><p id="resume-text"></p><button type="button" id="resume-open" class="artur-botao artur-botao--primario"></button></div><div id="drop-zone" class="area-arquivo"><p>Solte aqui o arquivo da biblioteca ou escolha no computador.</p><button type="button" id="open" class="artur-botao artur-botao--primario">Escolher arquivo</button></div><p class="privacidade">Nada sai deste computador.</p></section>
   <p id="loading" class="estado" role="status" hidden>Abrindo biblioteca…</p>
   <section id="error" class="estado" role="alert" hidden><p id="error-text"></p><button type="button" id="retry" class="artur-botao artur-botao--primario">Escolher outro arquivo</button></section>
   <section id="library" hidden>
     <div id="changes" class="alteracoes" hidden>
       <p id="changes-text" role="status"></p>
-      <button id="save" type="button" class="artur-botao artur-botao--primario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"></path></svg>Salvar alterações</button>
+      <button id="save" type="button" class="artur-botao artur-botao--primario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"></path></svg><span id="save-label">Salvar alterações</span></button>
       <button id="close-changes" type="button" class="artur-botao artur-botao--quieto" hidden>Fechar</button>
     </div>
     <p id="storage-error" class="faixa" role="alert" hidden></p>
@@ -537,7 +546,7 @@ async function readZip(file) {
     if (size === MAX32) size = values[0];
     if (compressedSize === MAX32) compressedSize = values[1];
     if (offset === MAX32) offset = values[2];
-    entries.push({ name, size, compressedSize, method, modified, async read() {
+    entries.push({ name, size, compressedSize, method, modified, record: directory.slice(p, next), async read() {
       if (method !== 0 && method !== 8) fail();
       const header = view(await slice(file, offset, 30));
       if (u32(header, 0) !== 0x04034b50 || u16(header, 8) !== method || (u16(header, 6) & 1)) fail();
@@ -555,6 +564,7 @@ async function readZip(file) {
     p = next;
   }
   if (p !== directory.length) fail();
+  entries.directoryOffset = directoryOffset;
   return entries;
 }
 
@@ -580,7 +590,55 @@ async function writeZip(entries) {
   return new Blob([...local, ...central, end], { type: 'application/zip' });
 }
 
-return { readZip, writeZip };
+// Grava entradas novas no lugar do diretório central, sem reescrever o resto do arquivo.
+// As entradas substituídas continuam no arquivo, sem referência, até o pacote ser gerado de novo.
+async function appendToZip(writable, entries, additions) {
+  if (!Array.isArray(entries) || !Number.isSafeInteger(entries.directoryOffset)) fail();
+  const replaced = new Set(additions.map(addition => addition.name));
+  if (replaced.size !== additions.length) fail();
+  additions = additions.filter(addition => !addition.remove);
+  const start = entries.directoryOffset, local = [], central = [];
+  let offset = start;
+  for (const entry of entries) if (!replaced.has(entry.name)) { if (!entry.record) fail(); central.push(entry.record); }
+  for (const addition of additions) {
+    const name = encoder.encode(addition.name);
+    const data = typeof addition.data === 'string' ? encoder.encode(addition.data) : new Uint8Array(await new Blob([addition.data]).arrayBuffer());
+    if (!name.length || name.length > 0xffff || data.length >= MAX32) fail();
+    const crc = checksum(data), wide = offset >= MAX32;
+    const header = new Uint8Array(30 + name.length), h = view(header);
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, wide ? 45 : 20, true); h.setUint16(6, 0x800, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); header.set(name, 30);
+    const record = new Uint8Array(46 + name.length + (wide ? 12 : 0)), c = view(record);
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, wide ? 45 : 20, true); c.setUint16(6, wide ? 45 : 20, true); c.setUint16(8, 0x800, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); record.set(name, 46);
+    if (wide) {
+      c.setUint32(42, MAX32, true); c.setUint16(30, 12, true);
+      c.setUint16(46 + name.length, 1, true); c.setUint16(48 + name.length, 8, true); c.setBigUint64(50 + name.length, BigInt(offset), true);
+    } else c.setUint32(42, offset, true);
+    local.push(header, data); central.push(record); offset += header.length + data.length;
+  }
+  const directoryOffset = offset, count = central.length;
+  const directorySize = central.reduce((total, record) => total + record.length, 0);
+  const tail = [];
+  if (count >= 0xffff || directoryOffset >= MAX32 || directorySize >= MAX32) {
+    const record = new Uint8Array(56), r = view(record);
+    r.setUint32(0, 0x06064b50, true); r.setBigUint64(4, 44n, true); r.setUint16(12, 45, true); r.setUint16(14, 45, true);
+    r.setBigUint64(24, BigInt(count), true); r.setBigUint64(32, BigInt(count), true); r.setBigUint64(40, BigInt(directorySize), true); r.setBigUint64(48, BigInt(directoryOffset), true);
+    const locator = new Uint8Array(20), l = view(locator);
+    l.setUint32(0, 0x07064b50, true); l.setBigUint64(8, BigInt(directoryOffset + directorySize), true); l.setUint32(16, 1, true);
+    tail.push(record, locator);
+  }
+  const end = new Uint8Array(22), e = view(end);
+  e.setUint32(0, 0x06054b50, true);
+  e.setUint16(8, Math.min(count, 0xffff), true); e.setUint16(10, Math.min(count, 0xffff), true);
+  e.setUint32(12, Math.min(directorySize, MAX32), true); e.setUint32(16, Math.min(directoryOffset, MAX32), true);
+  const blob = new Blob([...local, ...central, ...tail, end]);
+  await writable.write({ type: 'write', position: start, data: blob });
+  await writable.truncate(start + blob.size);
+  return start + blob.size;
+}
+
+return { readZip, writeZip, appendToZip };
 })();
 const codecModule = (() => {
 // Espelho de NoteCodec e das funções de texto do núcleo.
@@ -1058,18 +1116,37 @@ function createNoteView({ container, resolveMedia, onChange, onClose }) {
     });
     const blocks = el('div', 'nota-blocos');
     const sections = () => [...blocks.querySelectorAll(':scope > .nota-bloco')];
-    function move(section, destination, preventScroll = false) {
-      const items = sections(), index = items.indexOf(section);
-      if (destination === index || destination === index + 1) return;
-      try { edit('move', { index, destination }); }
-      catch (error) {
-        if (!(error instanceof BlockMoveError)) throw error;
-        moveError.textContent = 'Mover para essa posição juntaria trechos da nota. Escolha outra posição.';
-        return;
+    // Destinos seguem BlockEditing.move: inserir antes do índice `destination` da lista original.
+    const destinationFor = (from, slot) => slot > from ? slot + 1 : slot;
+    function allowed(from, slot) {
+      if (slot === from) return true;
+      try { applyEdit(note, { operation: 'move', id: note.id, created: '', updated: '', index: from, destination: destinationFor(from, slot) }); return true; }
+      catch (error) { if (error instanceof BlockMoveError) return false; throw error; }
+    }
+    // Anima a troca de lugar: cada bloco sai da posição antiga e desliza até a nova.
+    function slide(items, before) {
+      if (animationPreference.matches) return;
+      for (const item of items) {
+        const old = before.get(item); if (!old) continue;
+        const delta = old - item.getBoundingClientRect().top;
+        if (delta) item.animate([{ transform: `translateY(${delta}px)` }, { transform: 'translateY(0)' }], { duration: 180, easing: 'cubic-bezier(.2, .8, .2, 1)' });
       }
+    }
+    function move(section, slot, preventScroll = false) {
+      const items = sections(), index = items.indexOf(section);
+      if (slot === index) return true;
+      if (!allowed(index, slot)) {
+        moveError.textContent = 'Mover para essa posição juntaria trechos da nota. Escolha outra posição.';
+        return false;
+      }
+      const before = new Map(items.map(item => [item, item.getBoundingClientRect().top]));
+      edit('move', { index, destination: destinationFor(index, slot) });
       moveError.textContent = '';
-      blocks.insertBefore(section, items[destination] || null);
+      const rest = items.filter(item => item !== section);
+      blocks.insertBefore(section, rest[slot] || null);
+      slide(items, before);
       section.querySelector('.nota-alca').focus({ preventScroll });
+      return true;
     }
     function addHandle(section) {
       const handle = el('button', 'nota-alca');
@@ -1080,69 +1157,111 @@ function createNoteView({ container, resolveMedia, onChange, onClose }) {
         if (cancelDrag) return;
         const index = sections().indexOf(section);
         if (event.key === 'ArrowUp' && index > 0) { event.preventDefault(); move(section, index - 1); }
-        if (event.key === 'ArrowDown' && index < sections().length - 1) { event.preventDefault(); move(section, index + 2); }
+        if (event.key === 'ArrowDown' && index < sections().length - 1) { event.preventDefault(); move(section, index + 1); }
       });
       handle.addEventListener('pointerdown', event => {
         if (event.button !== 0 || !event.isPrimary || cancelDrag || closing) return;
         event.preventDefault(); handle.focus({ preventScroll: true });
         const { clientX: startX, clientY: startY, pointerId } = event;
-        let dragging = false, destination = -1, pointerY = startY, scrollFrame = 0;
-        const indicator = el('div', 'nota-indicador'); indicator.hidden = true; blocks.append(indicator);
+        const items = sections(), from = items.indexOf(section);
+        const origin = () => blocks.getBoundingClientRect().top;
+        // Posições no espaço da lista (não da tela), para a rolagem não confundir o cálculo.
+        const base = origin();
+        const tops = items.map(item => item.getBoundingClientRect().top - base);
+        const heights = items.map(item => item.getBoundingClientRect().height);
+        const gap = items.length > 1 ? tops[1] - tops[0] - heights[0] : 0;
+        const lift = heights[from] + gap;
+        const valid = items.map((_, slot) => allowed(from, slot));
+        let dragging = false, slot = from, pointerY = startY, scrollFrame = 0, settling = null;
+        const startScroll = content.scrollTop;
+        const place = () => {
+          const offset = pointerY - startY + (content.scrollTop - startScroll);
+          section.style.transform = `translateY(${offset}px) scale(1.02)`;
+          // O centro do bloco arrastado decide o espaço que se abre.
+          const center = tops[from] + offset + heights[from] / 2;
+          let target = from;
+          for (let k = 0; k < items.length; k++) {
+            if (k === from) continue;
+            const middle = tops[k] + heights[k] / 2;
+            if (k < from && center < middle) { target = Math.min(target, k); }
+            if (k > from && center > middle) { target = Math.max(target, k); }
+          }
+          if (!valid[target]) {
+            // Sem espaço permitido ali: fica no mais próximo permitido entre o alvo e a origem.
+            const step = target > from ? -1 : 1;
+            while (target !== from && !valid[target]) target += step;
+          }
+          if (target === slot) return;
+          slot = target;
+          items.forEach((item, k) => {
+            if (k === from) return;
+            let shift = 0;
+            if (slot > from && k > from && k <= slot) shift = -lift;
+            if (slot < from && k < from && k >= slot) shift = lift;
+            item.style.transform = shift ? `translateY(${shift}px)` : '';
+          });
+        };
+        const reset = () => {
+          blocks.classList.remove('nota-ordenando');
+          for (const item of items) { item.style.transform = ''; item.classList.remove('nota-erguido'); }
+        };
         const cleanup = () => {
           cancelDrag = null;
           cancelAnimationFrame(scrollFrame);
-          indicator.remove();
-          section.classList.remove('nota-arrastando');
           handle.removeEventListener('pointermove', update);
           handle.removeEventListener('pointerup', finish);
           handle.removeEventListener('pointercancel', cancel);
           handle.removeEventListener('lostpointercapture', cancel);
           if (handle.hasPointerCapture(pointerId)) handle.releasePointerCapture(pointerId);
         };
-        const showDestination = () => {
-          const items = sections();
-          destination = items.findIndex(item => {
-            const rect = item.getBoundingClientRect();
-            return pointerY < rect.top + rect.height / 2;
-          });
-          if (destination < 0) destination = items.length;
-          const next = items[destination]?.getBoundingClientRect();
-          const previous = items[destination - 1]?.getBoundingClientRect();
-          const anchor = next || previous;
-          const y = next && previous ? (next.top + previous.bottom) / 2 : next?.top ?? previous.bottom;
-          const origin = blocks.getBoundingClientRect();
-          indicator.style.left = `${anchor.left - origin.left}px`;
-          indicator.style.width = `${anchor.width}px`;
-          indicator.style.top = `${y - origin.top}px`;
-          indicator.hidden = false;
-        };
         const scrollNearEdge = () => {
           scrollFrame = 0;
           const viewport = content.getBoundingClientRect();
           const before = content.scrollTop;
-          if (pointerY < viewport.top + 40) content.scrollTop -= 12;
-          else if (pointerY > viewport.bottom - 40) content.scrollTop += 12;
+          if (pointerY < viewport.top + 48) content.scrollTop -= 12;
+          else if (pointerY > viewport.bottom - 48) content.scrollTop += 12;
           if (content.scrollTop === before) return;
-          showDestination();
+          place();
           scrollFrame = requestAnimationFrame(scrollNearEdge);
         };
         const update = e => {
           if (e.pointerId !== pointerId) return;
           if (!dragging && Math.hypot(e.clientX - startX, e.clientY - startY) < 5) return;
-          dragging = true; section.classList.add('nota-arrastando');
+          if (!dragging) { dragging = true; blocks.classList.add('nota-ordenando'); section.classList.add('nota-erguido'); }
           pointerY = e.clientY;
-          showDestination();
+          place();
           if (!scrollFrame) scrollFrame = requestAnimationFrame(scrollNearEdge);
         };
-        const finish = e => {
-          if (e.pointerId !== pointerId) return;
-          if (dragging) { pointerY = e.clientY; showDestination(); }
-          cleanup();
-          if (dragging) move(section, destination, true);
+        // Soltar: o bloco desliza até o espaço aberto e só então a ordem muda de verdade.
+        const settle = () => {
+          const target = slot > from ? tops[slot] + heights[slot] - heights[from] : tops[slot];
+          const offset = target - tops[from];
+          section.classList.remove('nota-erguido');
+          if (animationPreference.matches) return Promise.resolve();
+          section.style.transform = `translateY(${offset}px)`;
+          return new Promise(resolve => { settling = setTimeout(resolve, 190); });
         };
-        const cancel = e => { if (e.pointerId === pointerId) cleanup(); };
+        const finish = async e => {
+          if (e.pointerId !== pointerId) return;
+          cleanup();
+          if (!dragging) return;
+          await settle();
+          blocks.classList.add('nota-sem-transicao');
+          reset();
+          if (slot !== from) {
+            const destination = destinationFor(from, slot);
+            edit('move', { index: from, destination });
+            moveError.textContent = '';
+            const rest = items.filter(item => item !== section);
+            blocks.insertBefore(section, rest[slot] || null);
+          }
+          void blocks.offsetHeight;
+          blocks.classList.remove('nota-sem-transicao');
+          handle.focus({ preventScroll: true });
+        };
+        const cancel = e => { if (!e || e.pointerId === pointerId) { cleanup(); clearTimeout(settling); reset(); } };
         handle.setPointerCapture(pointerId);
-        cancelDrag = cleanup;
+        cancelDrag = () => cancel();
         handle.addEventListener('pointermove', update); handle.addEventListener('pointerup', finish); handle.addEventListener('pointercancel', cancel); handle.addEventListener('lostpointercapture', cancel);
       });
       section.prepend(handle);
@@ -1224,7 +1343,7 @@ function createNoteView({ container, resolveMedia, onChange, onClose }) {
     if (title && text) created = applyEdit(created, { operation: 'append', id, created: now, updated: now, value: text });
     onChange(created); return created;
   }
-  return { open, create, close };
+  return { open, create, close, currentID: () => note?.id ?? null };
 }
 
 return { createNoteView };
@@ -1234,23 +1353,28 @@ const { writeZip } = zipModule;
 
 const DATABASE = 'archimedes-changes';
 const STORE = 'packages';
+const FILES = 'arquivo';
 
 // Cada registro guarda o conjunto completo e o estado da última exportação.
 function openChangesDatabase(indexedDB = globalThis.indexedDB) {
   return new Promise((resolve, reject) => {
     if (!indexedDB) return reject(new Error('O navegador não permite guardar as alterações.'));
-    const request = indexedDB.open(DATABASE, 1);
-    request.onupgradeneeded = () => request.result.createObjectStore(STORE, { keyPath: 'packageID' });
+    const request = indexedDB.open(DATABASE, 2);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'packageID' });
+      if (!db.objectStoreNames.contains(FILES)) db.createObjectStore(FILES);
+    };
     request.onerror = () => reject(request.error);
     request.onblocked = () => reject(new Error('Não foi possível abrir o armazenamento do navegador. Feche outras abas e tente novamente.'));
     request.onsuccess = () => resolve(request.result);
   });
 }
 
-function transaction(db, mode, operation) {
+function transaction(db, mode, operation, store = STORE) {
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, mode);
-    const request = operation(tx.objectStore(STORE));
+    const tx = db.transaction(store, mode);
+    const request = operation(tx.objectStore(store));
     let result;
     request.onsuccess = () => { result = request.result; };
     tx.oncomplete = () => resolve(result);
@@ -1270,8 +1394,23 @@ async function discardChanges(db, packageID) {
   await transaction(db, 'readwrite', store => store.delete(packageID));
 }
 
+// O identificador do arquivo aberto permite continuar depois de recarregar a página.
+async function storeFileHandle(db, handle) {
+  await transaction(db, 'readwrite', store => store.put(handle, 'ultimo'), FILES);
+}
+async function loadFileHandle(db) {
+  return (await transaction(db, 'readonly', store => store.get('ultimo'), FILES)) || null;
+}
+async function forgetFileHandle(db) {
+  await transaction(db, 'readwrite', store => store.delete('ultimo'), FILES);
+}
+async function pendingCount(db) {
+  const all = await transaction(db, 'readonly', store => store.getAll());
+  return (all || []).reduce((total, record) => total + (record.saved ? 0 : record.notes.length), 0);
+}
+
 // notes: [{ id, base: texto original ou null, text: texto atual }].
-async function createChangesZip(packageID, notes, date = new Date()) {
+function changesManifest(packageID, notes, date = new Date()) {
   if (typeof packageID !== 'string' || !packageID || !Array.isArray(notes)) throw new Error('Alterações inválidas.');
   const seen = new Set();
   const manifestNotes = notes.map(note => {
@@ -1280,9 +1419,13 @@ async function createChangesZip(packageID, notes, date = new Date()) {
     seen.add(note.id);
     return { id: note.id, file: `notes/${note.id}.md`, base: note.base };
   });
-  const manifest = { format: 'archimedes-changes', version: 1, packageID, createdAt: date.toISOString(), notes: manifestNotes };
+  return JSON.stringify({ format: 'archimedes-changes', version: 1, packageID, createdAt: date.toISOString(), notes: manifestNotes });
+}
+
+async function createChangesZip(packageID, notes, date = new Date()) {
+  const manifest = changesManifest(packageID, notes, date);
   return writeZip([
-    { name: 'alteracoes.json', data: JSON.stringify(manifest) },
+    { name: 'alteracoes.json', data: manifest },
     ...notes.map(note => ({ name: `notes/${note.id}.md`, data: note.text })),
   ]);
 }
@@ -1318,21 +1461,140 @@ async function saveChangesFile(packageID, notes, date = new Date(), environment 
   }
 }
 
-return { openChangesDatabase, loadChanges, storeChanges, discardChanges, createChangesZip, changesFilename, saveChangesFile };
+return { openChangesDatabase, loadChanges, storeChanges, discardChanges, storeFileHandle, loadFileHandle, forgetFileHandle, pendingCount, changesManifest, createChangesZip, changesFilename, saveChangesFile };
 })();
-const { readZip } = zipModule;
-const { decodeNote, encodeNote } = codecModule;
+const libraryModule = (() => {
+const { readZip, appendToZip } = zipModule;
+const { decodeNote } = codecModule;
+const { changesManifest } = changesModule;
+
+// Abre o pacote, aplica edições guardadas e grava no próprio arquivo. Não usa a tela.
+const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+class FileChangedError extends Error {
+  constructor() { super('O arquivo mudou fora da página.'); this.name = 'FileChangedError'; }
+}
+
+function stampOf(file) { return { lastModified: file.lastModified, size: file.size }; }
+function sameStamp(a, b) { return !!a && !!b && a.lastModified === b.lastModified && a.size === b.size; }
+
+async function readPackage(file) {
+  const entries = await readZip(file);
+  const manifests = entries.filter(entry => /^(?:[^/]+\/)?pacote\.json$/.test(entry.name));
+  if (manifests.length !== 1) throw Error('package');
+  const prefix = manifests[0].name.slice(0, -'pacote.json'.length);
+  const info = JSON.parse(decoder.decode(await manifests[0].read()));
+  if (info.format !== 'archimedes-package' || info.version !== 1 || !ID.test(info.packageID)) throw Error('package');
+  const byName = new Map(entries.map(entry => [entry.name, entry]));
+  if (byName.size !== entries.length) throw Error('package');
+  const found = await Promise.all(entries.filter(entry => entry.name.startsWith(prefix) && /^notes\/[^/]+\.md$/.test(entry.name.slice(prefix.length))).map(async entry => {
+    const id = entry.name.slice(prefix.length + 6, -3), text = decoder.decode(await entry.read());
+    return { id, base: text, fileText: text, modified: entry.modified, note: decodeNote(text, id) };
+  }));
+  let order = [];
+  const layout = byName.get(prefix + 'layout.json');
+  if (layout) { try { const parsed = JSON.parse(decoder.decode(await layout.read())); if (Array.isArray(parsed.order)) order = parsed.order; } catch {} }
+  const rank = new Map([...new Set(order)].map((id, index) => [id, index]));
+  found.sort((a, b) => (rank.get(a.id) ?? -1) - (rank.get(b.id) ?? -1));
+  const items = new Map(found.map(item => [item.id, item]));
+  // Alterações já gravadas neste arquivo: o texto do arquivo é o novo; a base vem do manifesto.
+  const changed = new Map(), created = [];
+  const manifestEntry = byName.get(prefix + 'alteracoes.json');
+  if (manifestEntry) {
+    const manifest = JSON.parse(decoder.decode(await manifestEntry.read()));
+    if (manifest.format !== 'archimedes-changes' || manifest.version !== 1 || !Array.isArray(manifest.notes)) throw Error('package');
+    for (const entry of manifest.notes) {
+      const item = items.get(entry.id);
+      if (!item || (entry.base !== null && typeof entry.base !== 'string')) continue;
+      item.base = entry.base;
+      changed.set(entry.id, { id: entry.id, base: entry.base, text: item.fileText });
+      if (entry.base === null) created.push(entry.id);
+    }
+  }
+  const ordered = new Map([...created.map(id => [id, items.get(id)]), ...[...items].filter(([id]) => !created.includes(id))]);
+  return { file, entries, byName, prefix, info, id: info.packageID, items: ordered, changed, pending: new Set(), stamp: stampOf(file), revision: 0 };
+}
+
+// Reaplica edições ainda não gravadas. Sem force, só as que partem da mesma base; com force (arquivo
+// trocado por fora), todas, mantendo a base antiga para o app decidir o conflito.
+function applyPending(session, edits, force = false) {
+  const added = [];
+  for (const edit of edits) {
+    const item = session.items.get(edit.id);
+    if (!force && !((item && item.base === edit.base) || (!item && edit.base === null))) continue;
+    const base = force ? edit.base : (item ? item.base : null);
+    const next = { id: edit.id, base, fileText: item?.fileText, modified: item?.modified, note: decodeNote(edit.text, edit.id) };
+    if (item) session.items.set(edit.id, next); else added.push([edit.id, next]);
+    setText(session, edit.id, base, edit.text);
+  }
+  if (added.length) session.items = new Map([...added.reverse(), ...session.items]);
+}
+
+// Registra o texto atual de uma nota e se ele ainda precisa ir para o arquivo.
+function setText(session, id, base, text) {
+  if (base !== null && text === base) session.changed.delete(id);
+  else session.changed.set(id, { id, base, text });
+  const item = session.items.get(id);
+  if (item?.fileText === text) session.pending.delete(id); else session.pending.add(id);
+  session.revision++;
+}
+
+function pendingRecords(session) {
+  return [...session.pending].map(id => session.changed.get(id) || { id, base: session.items.get(id)?.base ?? null, text: session.items.get(id)?.base ?? '' });
+}
+
+// Grava no próprio arquivo, por acréscimo. Recusa gravar se o arquivo mudou desde a última leitura.
+async function writeToFile(session, handle) {
+  const before = await handle.getFile();
+  if (!sameStamp(stampOf(before), session.stamp)) throw new FileChangedError();
+  const written = new Map();
+  const additions = [];
+  for (const id of session.pending) {
+    const record = session.changed.get(id), item = session.items.get(id);
+    const name = `${session.prefix}notes/${id}.md`;
+    if (record) { written.set(id, record.text); additions.push({ name, data: record.text }); }
+    else if (item && item.base !== null) { written.set(id, item.base); additions.push({ name, data: item.base }); }
+    else { written.set(id, undefined); additions.push({ name, remove: true }); }
+  }
+  additions.push({ name: `${session.prefix}alteracoes.json`, data: changesManifest(session.id, [...session.changed.values()]) });
+  const revision = session.revision;
+  const writable = await handle.createWritable({ keepExistingData: true });
+  try { await appendToZip(writable, session.entries, additions); await writable.close(); }
+  catch (error) { await writable.abort?.().catch(() => {}); throw error; }
+  const after = await handle.getFile();
+  const entries = await readZip(after);
+  session.file = after; session.entries = entries; session.byName = new Map(entries.map(entry => [entry.name, entry]));
+  session.stamp = stampOf(after);
+  for (const [id, text] of written) {
+    const item = session.items.get(id);
+    if (item) item.fileText = text;
+    const current = session.changed.get(id)?.text ?? item?.base;
+    if (current === text || (text === undefined && !item)) session.pending.delete(id);
+  }
+  return revision === session.revision;
+}
+
+return { FileChangedError, stampOf, sameStamp, readPackage, applyPending, setText, pendingRecords, writeToFile };
+})();
+const { encodeNote, decodeNote } = codecModule;
 const { createNoteList } = listModule;
 const { createNoteView } = noteViewModule;
-const { openChangesDatabase, loadChanges, storeChanges, discardChanges, saveChangesFile } = changesModule;
+const { openChangesDatabase, loadChanges, storeChanges, discardChanges, saveChangesFile, storeFileHandle, loadFileHandle, pendingCount } = changesModule;
+const { readPackage, applyPending, setText, pendingRecords, writeToFile, FileChangedError, stampOf, sameStamp } = libraryModule;
 
 const el = id => document.getElementById(id);
 const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const states = ['empty', 'loading', 'error', 'library'];
-let opening = 0, current = null, database = null, writes = Promise.resolve();
+const canWriteFiles = typeof window.showOpenFilePicker === 'function';
+const AUTOSAVE = 'archimedes.salvarSozinho';
+let opening = 0, current = null, database = null, writes = Promise.resolve(), unsavedToBrowser = 0;
+let saveTimer = 0, saving = null, noticeTimer = 0;
 const theme = matchMedia('(prefers-color-scheme: dark)');
 function setTheme() { document.documentElement.dataset.tema = theme.matches ? 'escuro' : 'claro'; }
 setTheme(); theme.addEventListener('change', setTheme);
+const autosave = () => localStorage.getItem(AUTOSAVE) !== '0';
+
 function show(state) {
   for (const name of states) el(name).hidden = name !== state;
   for (const id of ['library-menu', 'header-search', 'header-tags']) el(id).hidden = state !== 'library';
@@ -1343,12 +1605,32 @@ function closeMenu(restoreFocus = false) {
   el('library-menu').open = false;
   if (restoreFocus) el('library-menu').querySelector('summary').focus();
 }
-function chooseFile() { el('file').value = ''; el('file').click(); }
+
+// Abrir: com acesso de edição quando o navegador permite; senão, só leitura e alterações à parte.
+async function chooseFile() {
+  if (!canWriteFiles) { el('file').value = ''; el('file').click(); return; }
+  let handle;
+  try { [handle] = await window.showOpenFilePicker({ types: [{ description: 'Biblioteca do Archimedes', accept: { 'application/zip': ['.zip'] } }] }); }
+  catch (error) { if (error.name === 'AbortError') return; el('file').value = ''; el('file').click(); return; }
+  await openHandle(handle, true);
+}
+async function openHandle(handle, ask) {
+  let permission = await handle.queryPermission?.({ mode: 'readwrite' });
+  if (permission !== 'granted' && ask) permission = await handle.requestPermission?.({ mode: 'readwrite' }).catch(() => 'denied');
+  if (database) storeFileHandle(database, handle).catch(() => {});
+  const file = await handle.getFile();
+  await openFile(file, permission === 'granted' ? handle : null);
+}
 for (const id of ['open', 'choose', 'retry']) el(id).addEventListener('click', chooseFile);
-el('file').addEventListener('change', () => { if (el('file').files[0]) openFile(el('file').files[0]); });
+el('file').addEventListener('change', () => { if (el('file').files[0]) openFile(el('file').files[0], null); });
 for (const name of ['dragover', 'drop']) document.addEventListener(name, event => {
   event.preventDefault();
-  if (name === 'drop') { el('drop-zone').classList.remove('arrastando'); if (event.dataTransfer.files[0]) openFile(event.dataTransfer.files[0]); }
+  if (name !== 'drop') return;
+  el('drop-zone').classList.remove('arrastando');
+  const item = [...(event.dataTransfer.items || [])].find(entry => entry.kind === 'file');
+  if (item && typeof item.getAsFileSystemHandle === 'function') {
+    item.getAsFileSystemHandle().then(handle => handle?.kind === 'file' ? openHandle(handle, true) : null).catch(() => {});
+  } else if (event.dataTransfer.files[0]) openFile(event.dataTransfer.files[0], null);
 });
 el('drop-zone').addEventListener('dragover', () => el('drop-zone').classList.add('arrastando'));
 el('drop-zone').addEventListener('dragleave', event => { if (!el('drop-zone').contains(event.relatedTarget)) el('drop-zone').classList.remove('arrastando'); });
@@ -1359,68 +1641,121 @@ el('library-menu').querySelector('summary').addEventListener('click', () => {
 el('close-menu').addEventListener('click', () => closeMenu(true));
 el('choose').addEventListener('click', () => closeMenu(true));
 el('close-changes').addEventListener('click', () => { el('changes').hidden = true; });
-function storageError() { el('storage-error').textContent = 'Não foi possível guardar as alterações neste navegador. Salve o arquivo de alterações antes de fechar a página.'; el('storage-error').hidden = false; }
-function queueWrite(action) { writes = writes.catch(() => {}).then(action).catch(storageError); return writes; }
-function records(session) { return [...session.changed.values()].map(record => ({ ...record })); }
-function updateBanner(session) {
-  if (current !== session) return;
-  const count = session.changed.size;
-  el('changes').hidden = !count;
-  el('changes-text').textContent = session.saved ? 'Alterações salvas. Abra o arquivo no app em Ajustes › Receber alterações.' : `${count} ${count === 1 ? 'nota alterada' : 'notas alteradas'}`;
-  el('save').hidden = session.saved; el('close-changes').hidden = !session.saved; el('discard').hidden = !count;
+el('autosave').addEventListener('change', () => {
+  localStorage.setItem(AUTOSAVE, el('autosave').checked ? '1' : '0');
+  if (current) { if (el('autosave').checked) scheduleSave(current, 0); updateBanner(current); }
+});
+
+function storageError() { el('storage-error').textContent = 'Não foi possível guardar as alterações neste navegador. Salve antes de fechar a página.'; el('storage-error').hidden = false; }
+function queueWrite(action) {
+  unsavedToBrowser++;
+  writes = writes.catch(() => {}).then(action).catch(storageError).finally(() => { unsavedToBrowser--; });
+  return writes;
 }
+// No modo com arquivo, o navegador guarda só o que ainda não chegou ao arquivo.
+function browserRecords(session) { return session.handle ? pendingRecords(session) : [...session.changed.values()].map(record => ({ ...record })); }
 function persist(session) {
-  const snapshot = records(session), saved = session.saved;
-  if (database) return queueWrite(() => storeChanges(database, session.id, snapshot, saved));
+  const snapshot = browserRecords(session), saved = !!session.saved;
+  if (database) return queueWrite(() => snapshot.length || saved ? storeChanges(database, session.id, snapshot, saved) : discardChanges(database, session.id));
   storageError();
 }
 function refresh(session) {
-  session.list.setNotes([...session.notes.values()].map(item => ({ ...item, changed: session.changed.has(item.id) && !session.saved })));
+  session.list.setNotes([...session.items.values()].map(item => ({ ...item, changed: session.handle ? session.pending.has(item.id) : session.changed.has(item.id) && !session.saved })));
 }
-async function openFile(file) {
+function notice(session, text) {
+  if (current !== session) return;
+  clearTimeout(noticeTimer);
+  el('changes').hidden = false; el('changes-text').textContent = text;
+  el('save').hidden = true; el('close-changes').hidden = true;
+  noticeTimer = setTimeout(() => updateBanner(session), 2500);
+}
+function updateBanner(session) {
+  if (current !== session) return;
+  clearTimeout(noticeTimer);
+  const pill = el('changes'), text = el('changes-text'), button = el('save'), label = el('save-label');
+  el('close-changes').hidden = true;
+  if (session.handle) {
+    const count = session.pending.size;
+    if (session.error) { pill.hidden = false; text.textContent = session.error; button.hidden = false; label.textContent = 'Tentar de novo'; return; }
+    if (saving && autosave()) { pill.hidden = false; text.textContent = 'Salvando…'; button.hidden = true; return; }
+    if (!count || autosave()) { pill.hidden = !count; text.textContent = 'Salvando…'; button.hidden = true; return; }
+    pill.hidden = false; text.textContent = `${count} ${count === 1 ? 'nota alterada' : 'notas alteradas'}`; button.hidden = false; label.textContent = 'Salvar';
+    return;
+  }
+  const count = session.changed.size;
+  pill.hidden = !count;
+  text.textContent = session.saved ? 'Alterações salvas. Abra o arquivo no app em Ajustes › Receber alterações.' : `${count} ${count === 1 ? 'nota alterada' : 'notas alteradas'}. Este navegador não deixa salvar no arquivo: as alterações serão baixadas em um arquivo à parte.`;
+  button.hidden = session.saved; label.textContent = 'Salvar alterações'; el('close-changes').hidden = !session.saved;
+}
+
+function scheduleSave(session, delay = 2000) {
+  if (!session.handle || !autosave()) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => saveNow(session), delay);
+}
+async function saveNow(session) {
+  clearTimeout(saveTimer);
+  if (!session.handle || current !== session) return;
+  if (saving) { await saving.catch(() => {}); if (current !== session) return; }
+  if (!session.pending.size) { updateBanner(session); return; }
+  saving = (async () => {
+    updateBanner(session);
+    try {
+      await writes;
+      const complete = await writeToFile(session, session.handle);
+      session.error = null;
+      persist(session);
+      if (current === session) { refresh(session); if (!session.pending.size) notice(session, 'Salvo'); else updateBanner(session); }
+      if (!complete) scheduleSave(session);
+    } catch (error) {
+      if (error instanceof FileChangedError) { await reloadChanged(session); return; }
+      session.error = error.name === 'NotAllowedError' ? 'O navegador não deu permissão para salvar no arquivo.' : 'Não foi possível salvar no arquivo. As alterações continuam guardadas neste navegador.';
+      updateBanner(session);
+    }
+  })();
+  try { await saving; } finally { saving = null; if (current === session && !session.error) updateBanner(session); }
+}
+
+// O arquivo mudou fora da página (o app gravou um pacote novo): relê e reaplica o que faltava gravar.
+async function reloadChanged(session) {
+  if (current !== session || !session.handle) return;
+  const carry = pendingRecords(session);
+  const file = await session.handle.getFile();
+  await openFile(file, session.handle, carry, session.view.currentID?.());
+  if (database && carry.length) discardChanges(database, session.id).catch(() => {});
+  if (current && current !== session) notice(current, 'Biblioteca atualizada');
+  if (current && carry.length) scheduleSave(current, 0);
+}
+setInterval(async () => {
+  const session = current;
+  if (!session?.handle || saving || document.visibilityState !== 'visible') return;
+  try { const file = await session.handle.getFile(); if (!sameStamp(stampOf(file), session.stamp)) await reloadChanged(session); } catch {}
+}, 10000);
+window.addEventListener('beforeunload', event => {
+  if (unsavedToBrowser > 0 || (!database && current?.handle && current.pending.size)) { event.preventDefault(); event.returnValue = ''; }
+});
+
+async function openFile(file, handle = null, carry = null, reopenID = null) {
   const token = ++opening;
+  const keepView = !!carry || reopenID !== null;
   current?.view.close();
-  show('loading');
+  if (!keepView) show('loading');
   try {
-    const entries = await readZip(file);
-    const manifests = entries.filter(entry => /^(?:[^/]+\/)?pacote\.json$/.test(entry.name));
-    if (manifests.length !== 1) throw Error('package');
-    const prefix = manifests[0].name.slice(0, -'pacote.json'.length);
-    const info = JSON.parse(decoder.decode(await manifests[0].read()));
-    if (info.format !== 'archimedes-package' || info.version !== 1 || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(info.packageID)) throw Error('package');
-    const byName = new Map(entries.map(entry => [entry.name, entry]));
-    if (byName.size !== entries.length) throw Error('package');
-    const notes = await Promise.all(entries.filter(entry => entry.name.startsWith(prefix) && /^notes\/[^/]+\.md$/.test(entry.name.slice(prefix.length))).map(async entry => {
-      const id = entry.name.slice(prefix.length + 6, -3), base = decoder.decode(await entry.read());
-      return { id, base, modified: entry.modified, note: decodeNote(base, id) };
-    }));
-    let order = [];
-    const layout = byName.get(prefix + 'layout.json');
-    if (layout) { const parsed = JSON.parse(decoder.decode(await layout.read())); if (Array.isArray(parsed.order)) order = parsed.order; }
-    const rank = new Map([...new Set(order)].map((id, index) => [id, index]));
-    notes.sort((a, b) => (rank.get(a.id) ?? -1) - (rank.get(b.id) ?? -1));
+    const session = await readPackage(file);
     try { database ||= await openChangesDatabase(); } catch { database = null; }
     await writes;
     let stored = { notes: [], saved: false };
-    if (database) { try { stored = await loadChanges(database, info.packageID); } catch { database = null; } }
+    if (database) { try { stored = await loadChanges(database, session.id); } catch { database = null; } }
     if (token !== opening) return;
-    const session = { id: info.packageID, notes: new Map(notes.map(n => [n.id, n])), changed: new Map(), saved: stored.saved, revision: 0 };
-    const newNotes = [];
-    for (const edit of stored.notes) {
-      const original = session.notes.get(edit.id);
-      if ((original && original.base === edit.base) || (!original && edit.base === null)) {
-        const note = decodeNote(edit.text, edit.id);
-        const item = { id: edit.id, base: edit.base, modified: original?.modified, note };
-        if (original) session.notes.set(edit.id, item);
-        else newNotes.push([edit.id, item]);
-        session.changed.set(edit.id, edit);
-      }
-    }
-    session.notes = new Map([...newNotes.reverse(), ...session.notes]);
+    session.handle = handle; session.saved = handle ? false : stored.saved; session.error = null;
+    if (!handle) { session.pending = new Set(); }
+    applyPending(session, stored.notes);
+    if (carry?.length) applyPending(session, carry, true);
+    if (!handle) session.pending.clear();
     if (current) { current.view.close(); current.list.destroy(); }
     const resolveMedia = async source => {
       if (typeof source !== 'string' || !/^\.\.\/media\/[^/]+\/[^/]+$/.test(source)) return null;
-      const entry = byName.get(prefix + source.slice(3)); if (!entry) return null;
+      const entry = session.byName.get(session.prefix + source.slice(3)); if (!entry) return null;
       const ext = source.split('.').pop().toLowerCase();
       const types = {jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', gif:'image/gif', heic:'image/heic', heif:'image/heif', webp:'image/webp', m4a:'audio/mp4', mp4:'video/mp4', m4v:'video/mp4', mov:'video/quicktime'};
       try { return new Blob([await entry.read()], {type: types[ext] || 'application/octet-stream'}); } catch { return null; }
@@ -1432,26 +1767,34 @@ async function openFile(file) {
       onShowTags: closeMenu,
     });
     const view = createNoteView({ container: el('note-view'), resolveMedia, onChange(note) {
-      const original = session.notes.get(note.id); const base = original ? original.base : null;
+      const item = session.items.get(note.id), base = item ? item.base : null;
       const text = decoder.decode(encodeNote(note));
-      if (!original) session.notes = new Map([[note.id, { id: note.id, base, note }], ...session.notes]);
-      else session.notes.set(note.id, { ...original, note });
-      if (base !== null && text === base) session.changed.delete(note.id); else session.changed.set(note.id, { id: note.id, base, text });
-      session.saved = false; session.revision++; persist(session); updateBanner(session);
-    }, onClose(id) { refresh(session); list.focusNote(id); } });
+      if (!item) session.items = new Map([[note.id, { id: note.id, base, note }], ...session.items]);
+      else session.items.set(note.id, { ...item, note });
+      setText(session, note.id, base, text);
+      session.saved = false; session.error = null;
+      persist(session); updateBanner(session); scheduleSave(session);
+    }, onClose(id) { refresh(session); list.focusNote(id); saveNow(session); } });
     session.list = list; session.view = view;
     current = session;
     el('storage-error').hidden = true;
     if (!database) storageError();
-    el('library-date').textContent = file.lastModified ? `Arquivo aberto: ${new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' }).format(new Date(file.lastModified))}` : '';
+    el('autosave-row').hidden = !handle; el('autosave').checked = autosave();
+    const date = file.lastModified ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(file.lastModified)) : '';
+    el('library-date').textContent = `${file.name || 'Biblioteca'}${date ? ` · ${date}` : ''}`;
     refresh(session); updateBanner(session); show('library');
+    if (reopenID) { const item = session.items.get(reopenID); if (item) view.open(item.note); }
+    if (handle && session.pending.size) scheduleSave(session);
   } catch {
     if (token !== opening) return;
-    el('error-text').textContent = 'Não foi possível abrir esta biblioteca. Escolha novamente o arquivo enviado pelo Archimedes.'; show('error');
+    el('error-text').textContent = 'Não foi possível abrir esta biblioteca. Escolha novamente o arquivo criado pelo Archimedes.'; show('error');
   }
 }
+
 el('save').addEventListener('click', async () => {
-  const session = current, revision = session.revision, snapshot = records(session);
+  const session = current;
+  if (session.handle) { session.error = null; await saveNow(session); return; }
+  const revision = session.revision, snapshot = [...session.changed.values()];
   try {
     await saveChangesFile(session.id, snapshot);
     if (session.revision === revision) {
@@ -1464,14 +1807,19 @@ el('save').addEventListener('click', async () => {
 el('discard').addEventListener('click', () => { el('confirm-discard').hidden = false; el('discard-no').focus(); });
 el('discard-no').addEventListener('click', () => { el('confirm-discard').hidden = true; el('discard').focus(); });
 el('discard-yes').addEventListener('click', async () => {
-  const session = current, revision = session.revision;
-  if (database) { try { await writes; if (session !== current || session.revision !== revision) return; await discardChanges(database, session.id); } catch { storageError(); return; } }
-  if (session !== current || session.revision !== revision) { persist(session); return; }
-  for (const [id, item] of session.notes) {
-    if (item.base === null) session.notes.delete(id); else item.note = decodeNote(item.base, id);
+  const session = current;
+  try { await writes; } catch {}
+  if (session !== current) return;
+  for (const [id, item] of [...session.items]) {
+    if (!session.changed.has(id)) continue;
+    if (item.base === null) { session.items.delete(id); session.changed.delete(id); session.pending.add(id); session.revision++; }
+    else { item.note = decodeNote(item.base, id); setText(session, id, item.base, item.base); }
   }
-  session.changed.clear(); session.saved = false; session.revision++;
+  if (!session.handle) session.pending.clear();
+  session.saved = false;
+  persist(session);
   session.view.close(); refresh(session); closeMenu(true); updateBanner(session);
+  if (session.handle) saveNow(session);
 });
 
 document.addEventListener('keydown', event => {
@@ -1480,6 +1828,26 @@ document.addEventListener('keydown', event => {
   else if (el('library-menu').open) closeMenu(true);
   else if (current?.list.closeFilter(true)) event.preventDefault();
 });
+
+// Ao carregar: continuar com o último arquivo, e dizer se há edições guardadas neste navegador.
+(async () => {
+  try { database = await openChangesDatabase(); } catch { database = null; return; }
+  let handle = null, waiting = 0;
+  try { handle = canWriteFiles ? await loadFileHandle(database) : null; } catch {}
+  try { waiting = await pendingCount(database); } catch {}
+  if (current) return;
+  if (handle) {
+    if (await handle.queryPermission?.({ mode: 'readwrite' }) === 'granted') { try { await openHandle(handle, false); return; } catch {} }
+    el('resume').hidden = false;
+    el('resume-open').textContent = `Continuar com ${handle.name.replace(/\.zip$/i, '')}`;
+    el('resume-text').textContent = waiting ? `${waiting} ${waiting === 1 ? 'nota alterada ainda não foi salva' : 'notas alteradas ainda não foram salvas'} no arquivo.` : '';
+    el('resume-text').hidden = !waiting;
+    el('resume-open').onclick = () => openHandle(handle, true).catch(() => { el('error-text').textContent = 'Não foi possível abrir o arquivo de antes. Escolha o arquivo de novo.'; show('error'); });
+  } else if (waiting) {
+    el('resume').hidden = false; el('resume-open').hidden = true;
+    el('resume-text').textContent = `Você tem ${waiting} ${waiting === 1 ? 'nota alterada que ainda não foi salva' : 'notas alteradas que ainda não foram salvas'}. Abra o mesmo arquivo para continuar de onde parou.`;
+  }
+})();
 </script>
 </body>
 </html>
