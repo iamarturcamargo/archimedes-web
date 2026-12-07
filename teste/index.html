@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'">
+<title>Teste do navegador · Archimedes</title>
+<style>
+  :root { color-scheme: light dark; --fundo:#fff; --texto:#1d1f21; --suave:#62676d; --borda:#d9dce0; --ok:#2f7d46; --falha:#b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --fundo:#17181a; --texto:#ececec; --suave:#a9aeb4; --borda:#3e4246; --ok:#6cc48a; --falha:#f08a80; } }
+  body { margin:0; background:var(--fundo); color:var(--texto); font:16px/1.55 system-ui, sans-serif; }
+  main { max-width:680px; margin:auto; padding:2.5rem 1.25rem; }
+  h1 { font-size:1.4rem; margin:0 0 .4rem; }
+  p { margin:.4rem 0 1rem; color:var(--suave); }
+  ol { list-style:none; padding:0; margin:1.5rem 0; border-top:1px solid var(--borda); }
+  li { display:flex; gap:.75rem; padding:.7rem 0; border-bottom:1px solid var(--borda); }
+  li span:first-child { width:5.5rem; flex:none; font-weight:600; }
+  .ok { color:var(--ok); } .falha { color:var(--falha); } .espera { color:var(--suave); }
+  button, label.botao { font:inherit; padding:.55rem 1rem; border-radius:.5rem; border:1px solid var(--borda); background:transparent; color:inherit; cursor:pointer; display:inline-block; }
+  .acoes { display:flex; flex-wrap:wrap; gap:.6rem; }
+  textarea { width:100%; min-height:9rem; margin-top:1rem; font:13px/1.4 ui-monospace, monospace; background:transparent; color:inherit; border:1px solid var(--borda); border-radius:.5rem; padding:.6rem; box-sizing:border-box; }
+  input[type=file] { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Teste do navegador</h1>
+  <p>Confere se este navegador consegue abrir a biblioteca do Archimedes. Nada sai deste computador: a página não usa a internet.</p>
+  <div class="acoes">
+    <label class="botao" for="arquivo">1. Escolher um arquivo .zip</label>
+    <input id="arquivo" type="file" accept=".zip">
+    <button id="salvar" type="button">2. Salvar um arquivo de teste</button>
+    <button id="copiar" type="button">3. Copiar resultado</button>
+  </div>
+  <ol id="lista"></ol>
+  <textarea id="relatorio" readonly aria-label="Resultado do teste"></textarea>
+</main>
+<script>
+"use strict";
+const itens = {
+  pagina: "A página abriu e roda scripts",
+  descompactar: "O navegador descompacta dados",
+  guardar: "Guarda edições no navegador",
+  zip: "Leu o arquivo .zip",
+  nota: "Abriu um texto de dentro do .zip",
+  salvar: "Salvou um arquivo",
+};
+const estado = {};
+function marcar(chave, ok, detalhe) {
+  estado[chave] = { ok, detalhe };
+  desenhar();
+}
+function desenhar() {
+  const lista = document.getElementById("lista");
+  lista.replaceChildren();
+  const linhas = [`Navegador: ${navigator.userAgent}`, `Endereço: ${location.protocol}//${location.host}`];
+  for (const [chave, nome] of Object.entries(itens)) {
+    const e = estado[chave];
+    const li = document.createElement("li");
+    const s = document.createElement("span");
+    const d = document.createElement("span");
+    s.textContent = !e ? "Falta" : e.ok ? "Funciona" : "Falhou";
+    s.className = !e ? "espera" : e.ok ? "ok" : "falha";
+    d.textContent = nome + (e && e.detalhe ? ` · ${e.detalhe}` : "");
+    li.append(s, d);
+    lista.append(li);
+    linhas.push(`${s.textContent}: ${d.textContent}`);
+  }
+  document.getElementById("relatorio").value = linhas.join("\n");
+}
+
+marcar("pagina", true, location.protocol === "file:" ? "aberta como arquivo local" : "aberta pelo endereço");
+
+(async () => {
+  try {
+    if (typeof DecompressionStream !== "function") throw new Error("sem DecompressionStream");
+    // "oi" comprimido em deflate puro.
+    const dados = new Uint8Array([0xcb, 0xcf, 0x04, 0x00]);
+    const texto = await new Response(new Blob([dados]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    marcar("descompactar", texto === "oi", texto === "oi" ? "" : "resultado inesperado");
+  } catch (e) { marcar("descompactar", false, e.message); }
+})();
+
+try {
+  const pedido = indexedDB.open("archimedes-teste", 1);
+  pedido.onupgradeneeded = () => pedido.result.createObjectStore("t");
+  pedido.onsuccess = () => {
+    const tx = pedido.result.transaction("t", "readwrite");
+    tx.objectStore("t").put("ok", "k");
+    tx.oncomplete = () => marcar("guardar", true, "");
+    tx.onerror = () => marcar("guardar", false, String(tx.error));
+  };
+  pedido.onerror = () => marcar("guardar", false, String(pedido.error));
+} catch (e) { marcar("guardar", false, e.message); }
+
+async function bytes(file, inicio, fim) { return new Uint8Array(await file.slice(inicio, fim).arrayBuffer()); }
+function u16(b, i) { return b[i] | (b[i + 1] << 8); }
+function u32(b, i) { return (b[i] | (b[i + 1] << 8) | (b[i + 2] << 16) | (b[i + 3] << 24)) >>> 0; }
+
+async function lerZip(file) {
+  const cauda = await bytes(file, Math.max(0, file.size - 65557), file.size);
+  let fimDir = -1;
+  for (let i = cauda.length - 22; i >= 0; i--) if (u32(cauda, i) === 0x06054b50) { fimDir = i; break; }
+  if (fimDir < 0) throw new Error("não parece um .zip");
+  let total = u16(cauda, fimDir + 10), tamanho = u32(cauda, fimDir + 12), inicio = u32(cauda, fimDir + 16);
+  if (inicio === 0xffffffff || total === 0xffff) {
+    const loc = fimDir - 20;
+    if (loc < 0 || u32(cauda, loc) !== 0x07064b50) throw new Error("ZIP64 sem localizador");
+    const off = Number(new DataView(cauda.buffer, cauda.byteOffset + loc + 8, 8).getBigUint64(0, true));
+    const z = await bytes(file, off, off + 56);
+    const v = new DataView(z.buffer, z.byteOffset);
+    total = Number(v.getBigUint64(32, true)); tamanho = Number(v.getBigUint64(40, true)); inicio = Number(v.getBigUint64(48, true));
+  }
+  const dir = await bytes(file, inicio, inicio + tamanho);
+  const entradas = [];
+  let p = 0;
+  const dec = new TextDecoder();
+  while (p + 46 <= dir.length && u32(dir, p) === 0x02014b50) {
+    const metodo = u16(dir, p + 10), comp = u32(dir, p + 20), nome = u16(dir, p + 28), extra = u16(dir, p + 30), coment = u16(dir, p + 32);
+    let local = u32(dir, p + 42), compReal = comp;
+    const extras = dir.subarray(p + 46 + nome, p + 46 + nome + extra);
+    for (let q = 0; q + 4 <= extras.length;) {
+      const id = u16(extras, q), len = u16(extras, q + 2);
+      if (id === 0x0001) {
+        const v = new DataView(extras.buffer, extras.byteOffset + q + 4, len); let k = 0;
+        if (u32(dir, p + 24) === 0xffffffff) k += 8;
+        if (comp === 0xffffffff) { compReal = Number(v.getBigUint64(k, true)); k += 8; }
+        if (local === 0xffffffff) { local = Number(v.getBigUint64(k, true)); }
+      }
+      q += 4 + len;
+    }
+    entradas.push({ nome: dec.decode(dir.subarray(p + 46, p + 46 + nome)), metodo, comp: compReal, local });
+    p += 46 + nome + extra + coment;
+  }
+  return entradas;
+}
+
+async function conteudo(file, e) {
+  const h = await bytes(file, e.local, e.local + 30);
+  const dados = e.local + 30 + u16(h, 26) + u16(h, 28);
+  const blob = file.slice(dados, dados + e.comp);
+  if (e.metodo === 0) return blob.text();
+  if (e.metodo === 8) return new Response(blob.stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+  throw new Error(`método ${e.metodo} não suportado`);
+}
+
+document.getElementById("arquivo").addEventListener("change", async (ev) => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  try {
+    const entradas = await lerZip(file);
+    marcar("zip", true, `${entradas.length} arquivos, ${(file.size / 1048576).toFixed(1)} MB`);
+    const alvo = entradas.find(e => e.nome.endsWith(".md")) || entradas.find(e => !e.nome.endsWith("/"));
+    if (!alvo) { marcar("nota", false, "o .zip está vazio"); return; }
+    const texto = await conteudo(file, alvo);
+    marcar("nota", true, `${alvo.nome.split("/").pop()}, ${texto.length} caracteres`);
+  } catch (e) { marcar("zip", false, e.message); }
+});
+
+document.getElementById("salvar").addEventListener("click", async () => {
+  const blob = new Blob(["Teste do Archimedes\n"], { type: "text/plain" });
+  try {
+    if ("showSaveFilePicker" in window) {
+      const h = await showSaveFilePicker({ suggestedName: "teste-archimedes.txt" });
+      const w = await h.createWritable(); await w.write(blob); await w.close();
+      marcar("salvar", true, "pela janela de salvar");
+      return;
+    }
+  } catch (e) {
+    if (e.name === "AbortError") return;
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "teste-archimedes.txt";
+  document.body.append(a); a.click(); a.remove();
+  marcar("salvar", true, "por download (confira se o arquivo apareceu)");
+});
+
+document.getElementById("copiar").addEventListener("click", async () => {
+  const area = document.getElementById("relatorio");
+  try { await navigator.clipboard.writeText(area.value); }
+  catch { area.select(); document.execCommand("copy"); }
+  document.getElementById("copiar").textContent = "Copiado";
+});
+
+desenhar();
+</script>
+</body>
+</html>
